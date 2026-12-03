@@ -38,6 +38,7 @@ export interface EdgeView {
   locked: boolean;
   lock_reason?: string;
   color?: string; // "red" when locked (13.1)
+  obstacle?: boolean; // a simulated obstacle is placed on this Edge
 }
 
 export interface RecoveryPendingView {
@@ -89,6 +90,7 @@ export interface ControlsView {
   estop: ControlView;
   unit_halt: ControlView[];
   unit_recover: ControlView[];
+  unit_restore: ControlView[];
   unit_release: ControlView[];
   release_all: ControlView | null;
   incident_cancel: ControlView[];

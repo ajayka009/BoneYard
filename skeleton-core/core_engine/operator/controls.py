@@ -291,6 +291,19 @@ class ControlService:
             return ControlResult.ok(outcome.message)
         return ControlResult.rejected(outcome.reason_code.value, outcome.message)
 
+    async def reset_for_new_session(self) -> None:
+        """Reset the shared simulation for a new browser session (hosted demo).
+
+        Runs under the control lock. It cancels the current scenario, restores the canonical
+        devices and world state, and shows IDLE so the new session does not see the previous
+        run's terminal status. A same-tab reconnect does not call this.
+        """
+        async with self._lock:
+            self._cancel_running_scenario("new browser session")
+            outcome = await self._reset("JUDGE")
+            if outcome.accepted and self._scenarios is not None:
+                self._scenarios.reset_status()
+
     # --- scenario controls -------------------------------------------------------------------
 
     async def run_scenario(self, scenario_id: object, *, session: str) -> ControlOutcome:
@@ -383,10 +396,7 @@ class ControlService:
                     # A Judge reset cancels a running scenario before resetting (22.11); the
                     # runner's own step-1 reset does not cancel its run (22.3).
                     self._cancel_running_scenario("judge reset")
-                outcome = await self._reset(origin)
-                if origin != "RUNNER" and outcome.accepted and self._scenarios is not None:
-                    self._scenarios.reset_status()
-                return outcome
+                return await self._reset(origin)
             return await self._execute(action, session)
         except ValueError as exc:  # the simulator refused an argument (wiring guard)
             return _bad(str(exc))

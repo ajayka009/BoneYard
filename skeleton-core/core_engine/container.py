@@ -403,6 +403,9 @@ def build_engine(
             if sim_for_view is not None
             else None
         ),
+        placed_obstacles=(
+            (lambda: sim_for_view.placed_obstacles) if sim_for_view is not None else None
+        ),
     )
     hub_ref.append(hub)
 
@@ -467,6 +470,9 @@ def build_engine(
         app_ui_dist=ext.ui_dist,
         web_dist=web_dist,
         reset_on_connect=settings.RESET_ON_CONNECT,
+        on_session_start=(
+            controls.reset_for_new_session if settings.RESET_ON_CONNECT else None
+        ),
     )
 
     engine = Engine(

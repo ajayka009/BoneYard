@@ -57,6 +57,11 @@ export class ByGridMap extends LitElement {
         stroke: var(--_fail);
         stroke-width: 9;
       }
+      .edge.obstacle {
+        stroke: var(--_warn);
+        stroke-width: 9;
+        stroke-dasharray: 10 6;
+      }
       .node {
         fill: var(--_panel);
         stroke: var(--_muted);
@@ -159,9 +164,10 @@ export class ByGridMap extends LitElement {
         const pa = nodePoint(a);
         const pb = nodePoint(b);
         const red = e.locked || e.color === "red";
-        return svg`<line class="edge ${red ? "locked" : ""}" data-edge=${id}
+        const label = `${id}${e.locked ? ` locked (${e.lock_reason ?? ""})` : ""}${e.obstacle ? " · obstacle" : ""}`;
+        return svg`<line class="edge ${red ? "locked" : ""} ${e.obstacle ? "obstacle" : ""}" data-edge=${id}
           x1=${pa.x} y1=${pa.y} x2=${pb.x} y2=${pb.y}>
-          <title>${id}${e.locked ? ` locked (${e.lock_reason ?? ""})` : ""}</title></line>`;
+          <title>${label}</title></line>`;
       })}
       ${v.nodes.map((n) => {
         const p = nodePoint(n);

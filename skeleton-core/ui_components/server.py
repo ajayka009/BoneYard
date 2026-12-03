@@ -36,7 +36,7 @@ import asyncio
 import hmac
 import json
 import secrets
-from collections.abc import Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Final, Protocol, runtime_checkable
@@ -60,7 +60,6 @@ from ui_components.protocol import (
     ControlArgumentError,
     ControlResultMessage,
     ScenarioStatusPayload,
-    SimResetControl,
     is_allowed,
     message_type,
     parse_control,
@@ -335,11 +334,13 @@ class DashboardServer:
         handler: ControlHandler,
         pipeline: ControlPipeline,
         reset_on_connect: bool = False,
+        on_session_start: Callable[[], Awaitable[None]] | None = None,
     ) -> None:
         self._hub = hub
         self._handler = handler
         self._pipeline = pipeline
         self._reset_on_connect = reset_on_connect
+        self._on_session_start = on_session_start
         self._reset_sessions: set[str] = set()
         self._background: set[asyncio.Task[None]] = set()
 
@@ -401,15 +402,10 @@ class DashboardServer:
             if key in self._reset_sessions:
                 return
             self._reset_sessions.add(key)
+        if self._on_session_start is None:
+            return
         try:
-            await self._handler.handle(
-                SimResetControl(),
-                ControlSession(
-                    session_id=state.session_id,
-                    run_mode=self._pipeline.run_mode,
-                    authenticated=state.authenticated,
-                ),
-            )
+            await self._on_session_start()
         except Exception:
             _log.exception("dashboard_session_reset_failed", session=state.session_id)
         else:
@@ -489,6 +485,7 @@ def create_dashboard_app(
     web_dist: Path | None = DEFAULT_WEB_DIST,
     limiter: SessionRateLimiter | None = None,
     reset_on_connect: bool = False,
+    on_session_start: Callable[[], Awaitable[None]] | None = None,
 ) -> FastAPI:
     """Build the Dashboard FastAPI app.
 
@@ -503,7 +500,11 @@ def create_dashboard_app(
         clock=clock,
     )
     server = DashboardServer(
-        hub=hub, handler=handler, pipeline=pipeline, reset_on_connect=reset_on_connect
+        hub=hub,
+        handler=handler,
+        pipeline=pipeline,
+        reset_on_connect=reset_on_connect,
+        on_session_start=on_session_start,
     )
     app = FastAPI(title="BONE-YARD Dashboard", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(_NoStoreStaticAssets)

@@ -98,7 +98,7 @@ def node_views() -> list[dict[str, Any]]:
     ]
 
 
-def edge_views(snapshot: WorldSnapshot) -> dict[str, dict[str, Any]]:
+def edge_views(snapshot: WorldSnapshot, placed_obstacles: frozenset[str] = frozenset()) -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     for e in sorted(EDGES):
         a, b = edge_endpoints(e)
@@ -107,6 +107,8 @@ def edge_views(snapshot: WorldSnapshot) -> dict[str, dict[str, Any]]:
         if reason is not None:
             view["lock_reason"] = reason.value
             view["color"] = "red"
+        if e in placed_obstacles:
+            view["obstacle"] = True
         out[e] = view
     return out
 
@@ -283,6 +285,16 @@ def build_controls(
             for u in units
             if u.status is UnitStatus.FAULTED
         ],
+        "unit_restore": [
+            _control(
+                "op.restore_unit",
+                f"Restore {alias(u)} at {u.node}",
+                unit_id=u.unit_id,
+                node=u.node,
+            )
+            for u in units
+            if u.status is UnitStatus.AWAITING_RESTORE
+        ],
         "unit_release": [
             _control("unit.release", f"Release {alias(u)}", unit_id=u.unit_id)
             for u in units
@@ -323,6 +335,7 @@ def build_view(
     holding_unit: HoldingUnitResolver | None = None,
     app_viewmodel: AppViewModel | None = None,
     killed_units: frozenset[str] = frozenset(),
+    placed_obstacles: frozenset[str] = frozenset(),
 ) -> dict[str, Any]:
     """The full Dashboard view model for `snapshot` at Core Clock time `now` (JSON types only).
 
@@ -332,7 +345,7 @@ def build_view(
     """
     view: dict[str, Any] = {
         "nodes": node_views(),
-        "edges": edge_views(snapshot),
+        "edges": edge_views(snapshot, placed_obstacles),
         "units": unit_views(snapshot, aliases, killed_units),
         "incidents": incident_views(snapshot),
         "controls": build_controls(

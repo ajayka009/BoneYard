@@ -153,6 +153,7 @@ class DashboardHub:
         app_viewmodel: AppViewModel | None = None,
         trace_buffer_size: int = TRACE_BUFFER_SIZE,
         killed_units: Callable[[], frozenset[str]] | None = None,
+        placed_obstacles: Callable[[], frozenset[str]] | None = None,
     ) -> None:
         self._world = world
         self._clock = clock
@@ -162,6 +163,7 @@ class DashboardHub:
         self._app_viewmodel = app_viewmodel
         # Simulated Units the Judge has killed; read on every view build (34.4). None outside SIM.
         self._killed_units = killed_units
+        self._placed_obstacles = placed_obstacles
         self._sessions: dict[str, HubSession] = {}
         self._trace: deque[TraceEntry] = deque(maxlen=trace_buffer_size)
         self._trace_seq = itertools.count(1)
@@ -325,6 +327,9 @@ class DashboardHub:
             holding_unit=self._holding_unit,
             app_viewmodel=(lambda s, n: self._app_view) if app_vm is not None else None,
             killed_units=killed,
+            placed_obstacles=(
+                self._placed_obstacles() if self._placed_obstacles is not None else frozenset()
+            ),
         )
 
     def refresh(self, snapshot: WorldSnapshot | None = None) -> None:

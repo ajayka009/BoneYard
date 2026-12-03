@@ -153,7 +153,8 @@ class RecordingHandler:
 
 
 def _client(mode: RunMode, handler: Any, *, limit: int = 10, web_dist: Path | None = None,
-            app_ui_dist: Path | None = None, reset_on_connect: bool = False) -> TestClient:
+            app_ui_dist: Path | None = None, reset_on_connect: bool = False,
+            on_session_start: Any = None) -> TestClient:
     kw: dict[str, Any] = {"RUN_MODE": mode, "APP": AppId.APP1, "CONTROL_RATE_LIMIT": limit,
                           "BROKER_USER": "core", "BROKER_PASSWORD": SecretStr("broker-secret-pw")}
     if mode is RunMode.HARDWARE:
@@ -167,7 +168,8 @@ def _client(mode: RunMode, handler: Any, *, limit: int = 10, web_dist: Path | No
     )
     app = create_dashboard_app(settings=settings, hub=hub, handler=handler, clock=clock,
                                web_dist=web_dist, app_ui_dist=app_ui_dist,
-                               reset_on_connect=reset_on_connect)
+                               reset_on_connect=reset_on_connect,
+                               on_session_start=on_session_start)
     return TestClient(app)
 
 
@@ -295,17 +297,22 @@ def test_static_cache_control_no_store_for_html_js_css(tmp_path: Path) -> None:
 
 
 def test_ws_reset_on_connect_only_for_a_new_browser_session() -> None:
-    h = RecordingHandler()
-    with _client(RunMode.SIM, h, reset_on_connect=True) as c:
+    calls: list[str] = []
+
+    async def reset() -> None:
+        calls.append("reset")
+
+    with _client(RunMode.SIM, RecordingHandler(), reset_on_connect=True,
+                 on_session_start=reset) as c:
         with c.websocket_connect("/ws?session=tab-1") as ws:
             assert ws.receive_json()["type"] == "hello"
-        assert [c.type for c, _ in h.calls] == ["sim.reset"]
+        assert calls == ["reset"]
         with c.websocket_connect("/ws?session=tab-1") as ws:
             assert ws.receive_json()["type"] == "hello"
-        assert [c.type for c, _ in h.calls] == ["sim.reset"]
+        assert calls == ["reset"]
         with c.websocket_connect("/ws?session=tab-2") as ws:
             assert ws.receive_json()["type"] == "hello"
-        assert [c.type for c, _ in h.calls] == ["sim.reset", "sim.reset"]
+        assert calls == ["reset", "reset"]
 
 
 def test_ws_without_reset_on_connect_does_not_reset() -> None:

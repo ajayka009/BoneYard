@@ -538,6 +538,7 @@ export class ByJudgeBar extends LitElement {
     const cancel = (c?.incident_cancel ?? []).find((x) => String(x.incident_id) === id);
     const retry = (c?.incident_retry ?? []).find((x) => String(x.incident_id) === id);
     const recovers = c?.unit_recover ?? [];
+    const restores = c?.unit_restore ?? [];
     return html`
       <div class="group">
         <span class="group-label">Incident</span>
@@ -578,6 +579,21 @@ export class ByJudgeBar extends LitElement {
               (r) => html`<button
                 class="ok"
                 data-testid="judge-recover-${String(r.unit_id)}"
+                ?disabled=${off || !r.enabled}
+                @click=${() => this.sendControl(toWireControl(r))}
+              >
+                ${r.label}
+              </button>`,
+            )}
+          </div>`
+        : nothing}
+      ${restores.length > 0
+        ? html`<div class="group">
+            <span class="group-label">Restore</span>
+            ${restores.map(
+              (r) => html`<button
+                class="ok"
+                data-testid="judge-restore-${String(r.unit_id)}"
                 ?disabled=${off || !r.enabled}
                 @click=${() => this.sendControl(toWireControl(r))}
               >

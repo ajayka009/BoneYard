@@ -1,0 +1,14 @@
+{
+  "name": "contract",
+  "version": "1.0.0",
+  "description": "BONE-YARD MQTT contract v1: unit/sector command validation and telemetry/event/alert builders (C++17, ArduinoJson 7).",
+  "frameworks": "*",
+  "platforms": "*",
+  "dependencies": {
+    "bblanchon/ArduinoJson": "^7.4.2"
+  },
+  "build": {
+    "srcDir": "src",
+    "includeDir": "src"
+  }
+}

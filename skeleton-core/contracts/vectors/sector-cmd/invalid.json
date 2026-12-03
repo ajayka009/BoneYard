@@ -1,0 +1,61 @@
+{
+  "kind": "sector-cmd",
+  "schema": "boneyard/sector-cmd/v1",
+  "cases": [
+    {
+      "name": "complete_for_pad",
+      "topic": "fleet/sectors/A1/cmd", "failure": "schema", "field": "sector",
+      "payload": {"schema": "boneyard/sector-cmd/v1", "sector": "A1", "command_id": "c-1", "cmd": "COMPLETE"}
+    },
+    {
+      "name": "pad_state_for_d2",
+      "topic": "fleet/sectors/D2/cmd", "failure": "schema", "field": "sector",
+      "payload": {"schema": "boneyard/sector-cmd/v1", "sector": "D2", "command_id": "c-1", "cmd": "PAD_STATE", "state": "CLEAR"}
+    },
+    {
+      "name": "pad_state_missing_state",
+      "topic": "fleet/sectors/A1/cmd", "failure": "schema", "field": "state",
+      "payload": {"schema": "boneyard/sector-cmd/v1", "sector": "A1", "command_id": "c-1", "cmd": "PAD_STATE"}
+    },
+    {
+      "name": "pad_state_unknown_state",
+      "topic": "fleet/sectors/A4/cmd", "failure": "schema", "field": "state",
+      "payload": {"schema": "boneyard/sector-cmd/v1", "sector": "A4", "command_id": "c-1", "cmd": "PAD_STATE", "state": "ON_FIRE"}
+    },
+    {
+      "name": "complete_with_state",
+      "topic": "fleet/sectors/D2/cmd", "failure": "schema", "field": "state",
+      "payload": {"schema": "boneyard/sector-cmd/v1", "sector": "D2", "command_id": "c-1", "cmd": "COMPLETE", "state": "CLEAR"}
+    },
+    {
+      "name": "unknown_cmd",
+      "topic": "fleet/sectors/D2/cmd", "failure": "schema", "field": "cmd",
+      "payload": {"schema": "boneyard/sector-cmd/v1", "sector": "D2", "command_id": "c-1", "cmd": "BLINK"}
+    },
+    {
+      "name": "sector_outside_allowed_set",
+      "topic": "fleet/sectors/D2/cmd", "failure": "schema", "field": "sector",
+      "payload": {"schema": "boneyard/sector-cmd/v1", "sector": "B3", "command_id": "c-1", "cmd": "COMPLETE"}
+    },
+    {
+      "name": "unsupported_version",
+      "topic": "fleet/sectors/D2/cmd", "failure": "version", "field": "schema",
+      "payload": {"schema": "boneyard/sector-cmd/v2", "sector": "D2", "command_id": "c-1", "cmd": "COMPLETE"}
+    },
+    {
+      "name": "payload_sector_differs_from_topic",
+      "topic": "fleet/sectors/A4/cmd", "failure": "topic", "field": "sector",
+      "payload": {"schema": "boneyard/sector-cmd/v1", "sector": "A1", "command_id": "c-1", "cmd": "PAD_STATE", "state": "CLEAR"}
+    },
+    {
+      "name": "topic_zone_not_allowed",
+      "topic": "fleet/sectors/C3/cmd", "failure": "topic", "field": "sector",
+      "payload": {"schema": "boneyard/sector-cmd/v1", "sector": "D2", "command_id": "c-1", "cmd": "COMPLETE"}
+    },
+    {
+      "name": "json_array_not_object",
+      "topic": "fleet/sectors/D2/cmd", "failure": "json",
+      "payload_raw": "[\"COMPLETE\"]"
+    }
+  ]
+}

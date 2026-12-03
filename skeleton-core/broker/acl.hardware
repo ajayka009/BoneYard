@@ -1,0 +1,29 @@
+# BONE-YARD HARDWARE-mode Mosquitto ACL template (Requirement 11.8).
+# deploy/hardware/make_credentials.py renders this file into
+# deploy/hardware/secrets/acl, dropping the blocks of Vertiport_Pads that are
+# not configured. Only the Core_Engine may write `.../cmd` topics.
+
+# Core_Engine
+user boneyard-core
+topic read  fleet/units/+/telemetry
+topic read  fleet/units/+/event
+topic read  fleet/sectors/+/alert
+topic write fleet/units/+/cmd
+topic write fleet/sectors/+/cmd
+
+# Units (ESP32 or MAVLink_Bridge client), pattern on username unit1/unit2
+pattern write fleet/units/%u/telemetry
+# includes the Last Will topic
+pattern write fleet/units/%u/event
+pattern read  fleet/units/%u/cmd
+
+# Wayside_Node
+user wayside-d2
+topic write fleet/sectors/D2/alert
+topic read  fleet/sectors/D2/cmd
+
+# Vertiport_Pads
+user pad-a1
+topic read  fleet/sectors/A1/cmd
+user pad-a4
+topic read  fleet/sectors/A4/cmd

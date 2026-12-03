@@ -1,0 +1,14 @@
+.git
+.venv
+.mypy_cache
+.pytest_cache
+.ruff_cache
+.hypothesis
+node_modules
+dist
+test-reports
+test-results
+**/__pycache__
+**/*.pyc
+.env
+deploy/hardware/secrets

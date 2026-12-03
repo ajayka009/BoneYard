@@ -1,0 +1,11 @@
+{
+  "name": "unit_core",
+  "version": "1.0.0",
+  "description": "BONE-YARD hardware-free Unit core: command validation, route follower, ToF/line reflex, FAULTED/RECOVER, MQTT-loss hold, HALT, Flight_Level, AUX patterns (C++17).",
+  "frameworks": "*",
+  "platforms": "*",
+  "build": {
+    "srcDir": "src",
+    "includeDir": "src"
+  }
+}

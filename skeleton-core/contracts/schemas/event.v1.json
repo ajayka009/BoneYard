@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.boneyard.invalid/event.v1.json",
+  "title": "boneyard/event/v1",
+  "description": "Unit event on fleet/units/{id}/event, QoS 1, including the Last Will STATUS_OFFLINE (2.1, 2.10). Exactly one branch of oneOf matches, selected by `type`.",
+  "type": "object",
+  "required": ["schema", "unit_id", "seq", "ts_ms", "type"],
+  "properties": {
+    "schema": { "const": "boneyard/event/v1" },
+    "unit_id": { "$ref": "defs.v1.json#/$defs/UnitId" },
+    "type": {
+      "type": "string",
+      "enum": [
+        "NODE_REACHED", "ROUTE_COMPLETE", "FAULT_OBSTACLE", "CMD_REJECTED", "RECOVERED",
+        "HALTED", "AUX_DONE", "POSITION_LOST", "STATUS_OFFLINE"
+      ]
+    }
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/NodeReached" },
+    { "$ref": "#/$defs/RouteComplete" },
+    { "$ref": "#/$defs/FaultObstacle" },
+    { "$ref": "#/$defs/CmdRejected" },
+    { "$ref": "#/$defs/Recovered" },
+    { "$ref": "#/$defs/Halted" },
+    { "$ref": "#/$defs/AuxDone" },
+    { "$ref": "#/$defs/PositionLost" },
+    { "$ref": "#/$defs/StatusOffline" }
+  ],
+  "$defs": {
+    "NodeReached": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "unit_id", "seq", "ts_ms", "type", "node"],
+      "properties": {
+        "schema": { "const": "boneyard/event/v1" },
+        "unit_id": { "$ref": "defs.v1.json#/$defs/UnitId" },
+        "seq": { "$ref": "defs.v1.json#/$defs/Seq" },
+        "ts_ms": { "$ref": "defs.v1.json#/$defs/TsMs" },
+        "type": { "const": "NODE_REACHED" },
+        "node": { "$ref": "defs.v1.json#/$defs/NodeName" }
+      }
+    },
+    "RouteComplete": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "unit_id", "seq", "ts_ms", "type", "command_id", "node"],
+      "properties": {
+        "schema": { "const": "boneyard/event/v1" },
+        "unit_id": { "$ref": "defs.v1.json#/$defs/UnitId" },
+        "seq": { "$ref": "defs.v1.json#/$defs/Seq" },
+        "ts_ms": { "$ref": "defs.v1.json#/$defs/TsMs" },
+        "type": { "const": "ROUTE_COMPLETE" },
+        "command_id": { "$ref": "defs.v1.json#/$defs/CommandId" },
+        "node": { "$ref": "defs.v1.json#/$defs/NodeName" }
+      }
+    },
+    "FaultObstacle": {
+      "description": "Reflex stop (7.4, 9.11, 12.5). edge_id may be empty or undefined; see ReportedEdgeId (1.10).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "unit_id", "seq", "ts_ms", "type", "edge_id", "node", "flight_level_ft", "cause"],
+      "properties": {
+        "schema": { "const": "boneyard/event/v1" },
+        "unit_id": { "$ref": "defs.v1.json#/$defs/UnitId" },
+        "seq": { "$ref": "defs.v1.json#/$defs/Seq" },
+        "ts_ms": { "$ref": "defs.v1.json#/$defs/TsMs" },
+        "type": { "const": "FAULT_OBSTACLE" },
+        "edge_id": { "$ref": "defs.v1.json#/$defs/ReportedEdgeId" },
+        "node": { "$ref": "defs.v1.json#/$defs/NodeName" },
+        "flight_level_ft": { "$ref": "defs.v1.json#/$defs/FlightLevel" },
+        "cause": {
+          "type": "string",
+          "enum": ["TOF_OBSTACLE", "TOF_ERROR", "LINE_LOST", "SIM_OBSTACLE", "MAV_COLLISION", "MAV_DISTANCE"]
+        }
+      }
+    },
+    "CmdRejected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "unit_id", "seq", "ts_ms", "type", "command_id", "reason"],
+      "properties": {
+        "schema": { "const": "boneyard/event/v1" },
+        "unit_id": { "$ref": "defs.v1.json#/$defs/UnitId" },
+        "seq": { "$ref": "defs.v1.json#/$defs/Seq" },
+        "ts_ms": { "$ref": "defs.v1.json#/$defs/TsMs" },
+        "type": { "const": "CMD_REJECTED" },
+        "command_id": { "$ref": "defs.v1.json#/$defs/CommandId" },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "SCHEMA", "NOT_AT_START", "NOT_ADJACENT", "BUSY", "UNIT_FAULTED", "NOT_FAULTED",
+            "UNSUPPORTED_PATTERN", "NO_FLIGHT_LEVEL", "POSITION_LOST", "MAV_NACK"
+          ]
+        }
+      }
+    },
+    "Recovered": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "unit_id", "seq", "ts_ms", "type", "node"],
+      "properties": {
+        "schema": { "const": "boneyard/event/v1" },
+        "unit_id": { "$ref": "defs.v1.json#/$defs/UnitId" },
+        "seq": { "$ref": "defs.v1.json#/$defs/Seq" },
+        "ts_ms": { "$ref": "defs.v1.json#/$defs/TsMs" },
+        "type": { "const": "RECOVERED" },
+        "node": { "$ref": "defs.v1.json#/$defs/NodeName" }
+      }
+    },
+    "Halted": {
+      "description": "Answer to a HALT (7.14, 9.20). command_id is the HALT's id; edge_id is empty when stopped at a Node. Carries no cause: a HALT never produces FAULT_OBSTACLE (7.16).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "unit_id", "seq", "ts_ms", "type", "command_id", "node", "edge_id", "flight_level_ft"],
+      "properties": {
+        "schema": { "const": "boneyard/event/v1" },
+        "unit_id": { "$ref": "defs.v1.json#/$defs/UnitId" },
+        "seq": { "$ref": "defs.v1.json#/$defs/Seq" },
+        "ts_ms": { "$ref": "defs.v1.json#/$defs/TsMs" },
+        "type": { "const": "HALTED" },
+        "command_id": { "$ref": "defs.v1.json#/$defs/CommandId" },
+        "node": { "$ref": "defs.v1.json#/$defs/NodeName" },
+        "edge_id": { "$ref": "defs.v1.json#/$defs/EdgeIdOrEmpty" },
+        "flight_level_ft": { "$ref": "defs.v1.json#/$defs/FlightLevel" }
+      }
+    },
+    "AuxDone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "unit_id", "seq", "ts_ms", "type", "command_id"],
+      "properties": {
+        "schema": { "const": "boneyard/event/v1" },
+        "unit_id": { "$ref": "defs.v1.json#/$defs/UnitId" },
+        "seq": { "$ref": "defs.v1.json#/$defs/Seq" },
+        "ts_ms": { "$ref": "defs.v1.json#/$defs/TsMs" },
+        "type": { "const": "AUX_DONE" },
+        "command_id": { "$ref": "defs.v1.json#/$defs/CommandId" }
+      }
+    },
+    "PositionLost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "unit_id", "seq", "ts_ms", "type"],
+      "properties": {
+        "schema": { "const": "boneyard/event/v1" },
+        "unit_id": { "$ref": "defs.v1.json#/$defs/UnitId" },
+        "seq": { "$ref": "defs.v1.json#/$defs/Seq" },
+        "ts_ms": { "$ref": "defs.v1.json#/$defs/TsMs" },
+        "type": { "const": "POSITION_LOST" }
+      }
+    },
+    "StatusOffline": {
+      "description": "Last Will (lwt true) or MAVLink_Bridge heartbeat loss (lwt false, 9.13). The Last Will payload is fixed at connect, so seq and ts_ms are null (exempt from 1.3).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "unit_id", "seq", "ts_ms", "type", "lwt"],
+      "properties": {
+        "schema": { "const": "boneyard/event/v1" },
+        "unit_id": { "$ref": "defs.v1.json#/$defs/UnitId" },
+        "seq": { "type": "null" },
+        "ts_ms": { "type": "null" },
+        "type": { "const": "STATUS_OFFLINE" },
+        "lwt": { "type": "boolean" }
+      }
+    }
+  }
+}

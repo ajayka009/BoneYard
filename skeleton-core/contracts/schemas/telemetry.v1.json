@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.boneyard.invalid/telemetry.v1.json",
+  "title": "boneyard/telemetry/v1",
+  "description": "Unit telemetry on fleet/units/{id}/telemetry, QoS 0, 1 Hz (2.1, 2.11, 7.7).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "unit_id", "seq", "ts_ms", "node", "edge_id", "status", "battery_pct", "flight_level_ft"
+  ],
+  "properties": {
+    "schema": { "const": "boneyard/telemetry/v1" },
+    "unit_id": { "$ref": "defs.v1.json#/$defs/UnitId" },
+    "seq": { "$ref": "defs.v1.json#/$defs/Seq" },
+    "ts_ms": { "$ref": "defs.v1.json#/$defs/TsMs" },
+    "node": { "$ref": "defs.v1.json#/$defs/NodeName" },
+    "edge_id": { "$ref": "defs.v1.json#/$defs/EdgeIdOrEmpty" },
+    "status": { "$ref": "defs.v1.json#/$defs/DeviceUnitStatus" },
+    "battery_pct": { "$ref": "defs.v1.json#/$defs/BatteryPct" },
+    "flight_level_ft": { "$ref": "defs.v1.json#/$defs/FlightLevel" }
+  }
+}

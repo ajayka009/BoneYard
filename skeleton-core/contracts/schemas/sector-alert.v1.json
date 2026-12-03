@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.boneyard.invalid/sector-alert.v1.json",
+  "title": "boneyard/sector-alert/v1",
+  "description": "Wayside alert on fleet/sectors/{zone}/alert, QoS 1. D2 is the only alert Sector (2.4, 8.1, 8.2).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "sector", "trigger", "ts_ms"],
+  "properties": {
+    "schema": { "const": "boneyard/sector-alert/v1" },
+    "sector": { "const": "D2" },
+    "trigger": { "type": "string", "enum": ["SHORT", "LONG"] },
+    "ts_ms": { "$ref": "defs.v1.json#/$defs/TsMs" }
+  }
+}

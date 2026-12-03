@@ -1,0 +1,89 @@
+{
+  "kind": "event",
+  "schema": "boneyard/event/v1",
+  "cases": [
+    {
+      "name": "unknown_type",
+      "topic": "fleet/units/unit1/event", "failure": "schema", "field": "type",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit1", "seq": 1, "ts_ms": 1, "type": "TELEPORTED"}
+    },
+    {
+      "name": "route_complete_missing_command_id",
+      "topic": "fleet/units/unit1/event", "failure": "schema", "field": "command_id",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit1", "seq": 1, "ts_ms": 1,
+        "type": "ROUTE_COMPLETE", "node": "D2"}
+    },
+    {
+      "name": "fault_obstacle_unknown_cause",
+      "topic": "fleet/units/unit1/event", "failure": "schema", "field": "cause",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit1", "seq": 1, "ts_ms": 1,
+        "type": "FAULT_OBSTACLE", "edge_id": "B2_C2", "node": "B2", "flight_level_ft": null, "cause": "GREMLINS"}
+    },
+    {
+      "name": "halted_with_cause",
+      "topic": "fleet/units/unit1/event", "failure": "schema", "field": "cause",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit1", "seq": 1, "ts_ms": 1,
+        "type": "HALTED", "command_id": "r7f3a91c2-000041", "node": "A2", "edge_id": "", "flight_level_ft": null,
+        "cause": "TOF_OBSTACLE"}
+    },
+    {
+      "name": "halted_edge_not_in_grid",
+      "topic": "fleet/units/unit1/event", "failure": "schema", "field": "edge_id",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit1", "seq": 1, "ts_ms": 1,
+        "type": "HALTED", "command_id": "r7f3a91c2-000041", "node": "A2", "edge_id": "A2_C2", "flight_level_ft": null}
+    },
+    {
+      "name": "halted_missing_flight_level",
+      "topic": "fleet/units/unit1/event", "failure": "schema", "field": "flight_level_ft",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit1", "seq": 1, "ts_ms": 1,
+        "type": "HALTED", "command_id": "r7f3a91c2-000041", "node": "A2", "edge_id": ""}
+    },
+    {
+      "name": "cmd_rejected_unknown_reason",
+      "topic": "fleet/units/unit2/event", "failure": "schema", "field": "reason",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit2", "seq": 1, "ts_ms": 1,
+        "type": "CMD_REJECTED", "command_id": "r7f3a91c2-000009", "reason": "TIRED"}
+    },
+    {
+      "name": "command_id_bad_characters",
+      "topic": "fleet/units/unit2/event", "failure": "schema", "field": "command_id",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit2", "seq": 1, "ts_ms": 1,
+        "type": "AUX_DONE", "command_id": "cmd 1"}
+    },
+    {
+      "name": "status_offline_with_seq",
+      "topic": "fleet/units/unit1/event", "failure": "schema", "field": "seq",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit1", "seq": 5, "ts_ms": null,
+        "type": "STATUS_OFFLINE", "lwt": true}
+    },
+    {
+      "name": "node_reached_null_seq",
+      "topic": "fleet/units/unit1/event", "failure": "schema", "field": "seq",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit1", "seq": null, "ts_ms": null,
+        "type": "NODE_REACHED", "node": "A2"}
+    },
+    {
+      "name": "node_reached_extra_property",
+      "topic": "fleet/units/unit1/event", "failure": "schema", "field": "edge_id",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit1", "seq": 1, "ts_ms": 1,
+        "type": "NODE_REACHED", "node": "A2", "edge_id": "A1_A2"}
+    },
+    {
+      "name": "unsupported_version",
+      "topic": "fleet/units/unit1/event", "failure": "version", "field": "schema",
+      "payload": {"schema": "boneyard/event/v0", "unit_id": "unit1", "seq": 1, "ts_ms": 1,
+        "type": "NODE_REACHED", "node": "A2"}
+    },
+    {
+      "name": "payload_unit_differs_from_topic",
+      "topic": "fleet/units/unit1/event", "failure": "topic", "field": "unit_id",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit2", "seq": null, "ts_ms": null,
+        "type": "STATUS_OFFLINE", "lwt": true}
+    },
+    {
+      "name": "not_an_object",
+      "topic": "fleet/units/unit1/event", "failure": "json",
+      "payload_raw": "NODE_REACHED A2"
+    }
+  ]
+}

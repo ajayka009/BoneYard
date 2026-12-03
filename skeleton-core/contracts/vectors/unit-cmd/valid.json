@@ -1,0 +1,58 @@
+{
+  "kind": "unit-cmd",
+  "schema": "boneyard/unit-cmd/v1",
+  "cases": [
+    {
+      "name": "route_bypass_fl300",
+      "topic": "fleet/units/unit2/cmd",
+      "payload": {"schema": "boneyard/unit-cmd/v1", "unit_id": "unit2", "command_id": "r7f3a91c2-000015", "cmd": "ROUTE",
+        "waypoints": ["A4", "A3", "B3", "C3", "C2", "D2"], "flight_level_ft": 300, "end_action": "HOLD"}
+    },
+    {
+      "name": "route_single_waypoint_descent",
+      "topic": "fleet/units/unit2/cmd",
+      "payload": {"schema": "boneyard/unit-cmd/v1", "unit_id": "unit2", "command_id": "r7f3a91c2-000016", "cmd": "ROUTE",
+        "waypoints": ["D2"], "flight_level_ft": 150, "end_action": "HOLD"}
+    },
+    {
+      "name": "route_ground_defaults",
+      "topic": "fleet/units/unit1/cmd",
+      "payload": {"schema": "boneyard/unit-cmd/v1", "unit_id": "unit1", "command_id": "r7f3a91c2-000001", "cmd": "ROUTE",
+        "waypoints": ["A1", "A2", "B2", "C2", "D2"]}
+    },
+    {
+      "name": "route_ground_explicit_null_fl",
+      "topic": "fleet/units/unit1/cmd",
+      "payload": {"schema": "boneyard/unit-cmd/v1", "unit_id": "unit1", "command_id": "r7f3a91c2-000003", "cmd": "ROUTE",
+        "waypoints": ["A1", "A2"], "flight_level_ft": null, "end_action": "HOLD"}
+    },
+    {
+      "name": "route_rth_land",
+      "topic": "fleet/units/unit1/cmd",
+      "payload": {"schema": "boneyard/unit-cmd/v1", "unit_id": "unit1", "command_id": "r7f3a91c2-000020", "cmd": "ROUTE",
+        "waypoints": ["D2", "C2", "B2", "A2", "A1"], "flight_level_ft": 150, "end_action": "LAND"}
+    },
+    {
+      "name": "route_sixteen_waypoints",
+      "topic": "fleet/units/unit1/cmd",
+      "payload": {"schema": "boneyard/unit-cmd/v1", "unit_id": "unit1", "command_id": "r7f3a91c2-000099", "cmd": "ROUTE",
+        "waypoints": ["A1", "B1", "C1", "D1", "D2", "C2", "B2", "A2", "A3", "B3", "C3", "D3", "D4", "C4", "B4", "A4"]}
+    },
+    {
+      "name": "halt",
+      "topic": "fleet/units/unit2/cmd",
+      "payload": {"schema": "boneyard/unit-cmd/v1", "unit_id": "unit2", "command_id": "r7f3a91c2-000040", "cmd": "HALT"}
+    },
+    {
+      "name": "recover",
+      "topic": "fleet/units/unit1/cmd",
+      "payload": {"schema": "boneyard/unit-cmd/v1", "unit_id": "unit1", "command_id": "r7f3a91c2-000021", "cmd": "RECOVER"}
+    },
+    {
+      "name": "aux_action_beacon",
+      "topic": "fleet/units/unit1/cmd",
+      "payload": {"schema": "boneyard/unit-cmd/v1", "unit_id": "unit1", "command_id": "r7f3a91c2-000002", "cmd": "AUX_ACTION",
+        "pattern": "BEACON"}
+    }
+  ]
+}

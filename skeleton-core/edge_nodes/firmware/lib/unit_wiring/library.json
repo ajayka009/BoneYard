@@ -1,0 +1,11 @@
+{
+  "name": "unit_wiring",
+  "version": "1.0.0",
+  "description": "BONE-YARD Unit_Firmware wiring helpers without hardware: ordered MQTT outbox with QoS 1 hold and 10 min expiry, NVS provisioning validation and serial console parser, line/battery sensor conversions (C++17).",
+  "frameworks": "*",
+  "platforms": "*",
+  "build": {
+    "srcDir": "src",
+    "includeDir": "src"
+  }
+}

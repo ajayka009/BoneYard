@@ -1,0 +1,19 @@
+[project]
+name = "drone-dfr-utm"
+version = "0.1.0"
+description = "BONE-YARD App 2: Drone_DFR_UTM (demo testbed, not certified avionics)"
+requires-python = ">=3.12"
+dependencies = ["boneyard-core"]
+
+[tool.uv.sources]
+boneyard-core = { workspace = true }
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project.entry-points."boneyard.apps"]
+app2 = "drone_dfr_utm.plugin:DroneDfrUtmPlugin"
+
+[tool.setuptools]
+packages = ["drone_dfr_utm"]

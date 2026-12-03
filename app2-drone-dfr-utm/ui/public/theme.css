@@ -1,0 +1,30 @@
+/*
+ * Tactical Aviation UTM & DFR Dispatch Console theme (Requirement 19). Loaded by the Dashboard
+ * from `hello.theme_url`. It overrides only the core --by-* tokens, so core components pick up
+ * the aviation palette without any core file change (Requirement 13.5).
+ */
+:root {
+  --by-bg: #070d14;
+  --by-panel: #0f1a26;
+  --by-fg: #dfe9f3;
+  --by-muted: #7f90a3;
+  --by-ok: #22c55e;
+  --by-warn: #facc15;
+  --by-fail: #ff4d4f;
+  --by-edge: #1f2e3f;
+  --by-accent: #38bdf8;
+  --by-font: "IBM Plex Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  /* Aviation-specific tokens (19.1-19.3). */
+  --tac-tfr: #ff4d4f;
+  --tac-tfr-fill: rgba(255, 77, 79, 0.22);
+  --tac-fl150: #38bdf8;
+  --tac-fl300: #a78bfa;
+  --tac-gnd: #7f90a3;
+  --tac-bingo: #ff4d4f;
+  --tac-ok: #22c55e;
+}
+html,
+body {
+  background: var(--by-bg);
+  color: var(--by-fg);
+}

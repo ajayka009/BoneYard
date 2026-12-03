@@ -1,0 +1,35 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Core saved: run App 1 + App 2 suites",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)skeleton-core/",
+      "action": {
+        "type": "command",
+        "command": ".venv/bin/python scripts/run_app_suites.py --trigger save",
+        "timeout": 900
+      }
+    },
+    {
+      "name": "Core created: run App 1 + App 2 suites",
+      "trigger": "PostFileCreate",
+      "matcher": "(^|/)skeleton-core/",
+      "action": {
+        "type": "command",
+        "command": ".venv/bin/python scripts/run_app_suites.py --trigger create",
+        "timeout": 900
+      }
+    },
+    {
+      "name": "Core deleted: run App 1 + App 2 suites",
+      "trigger": "PostFileDelete",
+      "matcher": "(^|/)skeleton-core/",
+      "action": {
+        "type": "command",
+        "command": ".venv/bin/python scripts/run_app_suites.py --trigger delete",
+        "timeout": 900
+      }
+    }
+  ]
+}

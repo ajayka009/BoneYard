@@ -1,0 +1,36 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+
+# Secrets (never commit)
+.env
+deploy/hardware/secrets/
+
+# Test output
+test-reports/
+test-results/
+
+# Test_Hook lock file (runtime only)
+.kiro/hooks/.run.lock
+
+# Web / build output
+node_modules/
+build/
+dist/
+
+# PlatformIO
+.pio/
+
+# Demo Basic Auth hash (contains $)
+deploy/hosted/auth.env
+deploy/hosted/.demo-credentials
+
+# macOS and editor files
+.DS_Store
+.vscode/

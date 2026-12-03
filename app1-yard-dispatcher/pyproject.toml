@@ -1,0 +1,19 @@
+[project]
+name = "yard-dispatcher"
+version = "0.1.0"
+description = "BONE-YARD App 1: Yard_Dispatcher"
+requires-python = ">=3.12"
+dependencies = ["boneyard-core"]
+
+[tool.uv.sources]
+boneyard-core = { workspace = true }
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project.entry-points."boneyard.apps"]
+app1 = "yard_dispatcher.plugin:YardDispatcherPlugin"
+
+[tool.setuptools]
+packages = ["yard_dispatcher"]

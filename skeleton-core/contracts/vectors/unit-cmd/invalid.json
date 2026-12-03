@@ -1,0 +1,83 @@
+{
+  "kind": "unit-cmd",
+  "schema": "boneyard/unit-cmd/v1",
+  "cases": [
+    {
+      "name": "route_no_waypoints",
+      "topic": "fleet/units/unit1/cmd", "failure": "schema", "field": "waypoints",
+      "payload": {"schema": "boneyard/unit-cmd/v1", "unit_id": "unit1", "command_id": "c-1", "cmd": "ROUTE", "waypoints": []}
+    },
+    {
+      "name": "route_seventeen_waypoints",
+      "topic": "fleet/units/unit1/cmd", "failure": "schema", "field": "waypoints",
+      "payload": {"schema": "boneyard/unit-cmd/v1", "unit_id": "unit1", "command_id": "c-1", "cmd": "ROUTE",
+        "waypoints": ["A1", "B1", "C1", "D1", "D2", "C2", "B2", "A2", "A3", "B3", "C3", "D3", "D4", "C4", "B4", "A4", "A3"]}
+    },
+    {
+      "name": "route_waypoint_outside_grid",
+      "topic": "fleet/units/unit1/cmd", "failure": "schema", "field": "waypoints",
+      "payload": {"schema": "boneyard/unit-cmd/v1", "unit_id": "unit1", "command_id": "c-1", "cmd": "ROUTE",
+        "waypoints": ["A1", "A0"]}
+    },
+    {
+      "name": "route_missing_waypoints",
+      "topic": "fleet/units/unit1/cmd", "failure": "schema", "field": "waypoints",
+      "payload": {"schema": "boneyard/unit-cmd/v1", "unit_id": "unit1", "command_id": "c-1", "cmd": "ROUTE"}
+    },
+    {
+      "name": "route_bad_end_action",
+      "topic": "fleet/units/unit1/cmd", "failure": "schema", "field": "end_action",
+      "payload": {"schema": "boneyard/unit-cmd/v1", "unit_id": "unit1", "command_id": "c-1", "cmd": "ROUTE",
+        "waypoints": ["A1"], "end_action": "CRASH"}
+    },
+    {
+      "name": "route_negative_flight_level",
+      "topic": "fleet/units/unit1/cmd", "failure": "schema", "field": "flight_level_ft",
+      "payload": {"schema": "boneyard/unit-cmd/v1", "unit_id": "unit1", "command_id": "c-1", "cmd": "ROUTE",
+        "waypoints": ["A1"], "flight_level_ft": -50}
+    },
+    {
+      "name": "halt_with_waypoints",
+      "topic": "fleet/units/unit1/cmd", "failure": "schema", "field": "waypoints",
+      "payload": {"schema": "boneyard/unit-cmd/v1", "unit_id": "unit1", "command_id": "c-1", "cmd": "HALT",
+        "waypoints": ["A1"]}
+    },
+    {
+      "name": "aux_unknown_pattern",
+      "topic": "fleet/units/unit1/cmd", "failure": "schema", "field": "pattern",
+      "payload": {"schema": "boneyard/unit-cmd/v1", "unit_id": "unit1", "command_id": "c-1", "cmd": "AUX_ACTION",
+        "pattern": "DISCO"}
+    },
+    {
+      "name": "unknown_cmd",
+      "topic": "fleet/units/unit1/cmd", "failure": "schema", "field": "cmd",
+      "payload": {"schema": "boneyard/unit-cmd/v1", "unit_id": "unit1", "command_id": "c-1", "cmd": "SELF_DESTRUCT"}
+    },
+    {
+      "name": "empty_command_id",
+      "topic": "fleet/units/unit1/cmd", "failure": "schema", "field": "command_id",
+      "payload": {"schema": "boneyard/unit-cmd/v1", "unit_id": "unit1", "command_id": "", "cmd": "HALT"}
+    },
+    {
+      "name": "command_id_too_long",
+      "topic": "fleet/units/unit1/cmd", "failure": "schema", "field": "command_id",
+      "payload": {"schema": "boneyard/unit-cmd/v1", "unit_id": "unit1",
+        "command_id": "a123456789b123456789c123456789d123456789e123456789f123456789g12345", "cmd": "HALT"}
+    },
+    {
+      "name": "unsupported_version",
+      "topic": "fleet/units/unit1/cmd", "failure": "version", "field": "schema",
+      "payload": {"schema": "boneyard/unit-cmd/v9", "unit_id": "unit1", "command_id": "c-1", "cmd": "HALT"}
+    },
+    {
+      "name": "payload_unit_differs_from_topic",
+      "topic": "fleet/units/unit1/cmd", "failure": "topic", "field": "unit_id",
+      "payload": {"schema": "boneyard/unit-cmd/v1", "unit_id": "unit2", "command_id": "c-1", "cmd": "HALT"}
+    },
+    {
+      "name": "invalid_json",
+      "topic": "fleet/units/unit1/cmd", "failure": "json",
+      "payload_raw": "{\"schema\":\"boneyard/unit-cmd/v1\",\"cmd\":\"HALT\",}"
+    }
+  ]
+}

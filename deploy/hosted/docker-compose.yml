@@ -1,0 +1,51 @@
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "443:443"
+    env_file:
+      - auth.env
+      - .env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app1
+      - app2
+
+  app1:
+    build:
+      context: ../..
+      dockerfile: deploy/hosted/Dockerfile
+    image: boneyard-hosted:latest
+    restart: unless-stopped
+    environment:
+      BONEYARD_APP: app1
+      BONEYARD_HOSTED: "false"
+      BONEYARD_RUN_MODE: SIM
+      BONEYARD_BROKER_MODE: embedded
+      BONEYARD_RESET_ON_CONNECT: "true"
+      BONEYARD_SIM_STEP_INTERVAL_S: "1"
+      BONEYARD_OVERWATCH_DURATION_S: "10"
+    env_file:
+      - .env
+
+  app2:
+    image: boneyard-hosted:latest
+    restart: unless-stopped
+    environment:
+      BONEYARD_APP: app2
+      BONEYARD_HOSTED: "false"
+      BONEYARD_RUN_MODE: SIM
+      BONEYARD_BROKER_MODE: embedded
+      BONEYARD_RESET_ON_CONNECT: "true"
+      BONEYARD_SIM_STEP_INTERVAL_S: "1"
+      BONEYARD_OVERWATCH_DURATION_S: "10"
+    env_file:
+      - .env
+
+volumes:
+  caddy_data:
+  caddy_config:

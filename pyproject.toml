@@ -1,0 +1,71 @@
+# BONE-YARD uv workspace root.
+#
+# The root project is not a package. It exists so that `uv sync` installs every
+# workspace member (editable) plus the shared dev tools into one `.venv`.
+
+[project]
+name = "boneyard"
+version = "0.1.0"
+description = "BONE-YARD edge Physical AI and safety-interlock skeleton (workspace root)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "boneyard-core",
+    "yard-dispatcher",
+    "drone-dfr-utm",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "hypothesis>=6.100",
+    "ruff>=0.6",
+    "mypy>=1.11",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = [
+    "skeleton-core",
+    "app1-yard-dispatcher",
+    "app2-drone-dfr-utm",
+]
+
+[tool.uv.sources]
+boneyard-core = { workspace = true }
+yard-dispatcher = { workspace = true }
+drone-dfr-utm = { workspace = true }
+
+# ---------------------------------------------------------------------------
+# Shared tool configuration
+# ---------------------------------------------------------------------------
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+# importlib mode lets the three suites share test module basenames
+# (for example tests/test_boundary.py in both apps) without __init__.py files.
+addopts = ["--import-mode=importlib", "-ra"]
+norecursedirs = [".venv", "build", "node_modules", ".git", "firmware"]
+markers = [
+    "scenario_slow: slow end-to-end scenario tests, excluded from the Test_Hook run (scripts/run_app_suites.py)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["node_modules", "build"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+exclude = ["(^|/)node_modules/", "(^|/)build/", "(^|/)\\.venv/"]

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.boneyard.invalid/defs.v1.json",
+  "title": "BONE-YARD shared contract definitions, version 1",
+  "description": "Common definitions referenced by every topic schema (design: MQTT topics and schemas). Not a message schema itself.",
+  "$defs": {
+    "NodeName": {
+      "description": "Grid Node, column A-D (East) and row 1-4 (North) (D1).",
+      "type": "string",
+      "enum": [
+        "A1", "A2", "A3", "A4",
+        "B1", "B2", "B3", "B4",
+        "C1", "C2", "C3", "C4",
+        "D1", "D2", "D3", "D4"
+      ]
+    },
+    "EdgeId": {
+      "description": "One of the 24 Edge_IDs: the two adjacent Node names in lexicographic order joined by an underscore (D1).",
+      "type": "string",
+      "enum": [
+        "A1_A2", "A1_B1", "A2_A3", "A2_B2", "A3_A4", "A3_B3", "A4_B4",
+        "B1_B2", "B1_C1", "B2_B3", "B2_C2", "B3_B4", "B3_C3", "B4_C4",
+        "C1_C2", "C1_D1", "C2_C3", "C2_D2", "C3_C4", "C3_D3", "C4_D4",
+        "D1_D2", "D2_D3", "D3_D4"
+      ]
+    },
+    "EdgeIdOrEmpty": {
+      "description": "An Edge_ID, or the empty string when the Unit is stopped at a Node (7.7).",
+      "anyOf": [
+        { "$ref": "#/$defs/EdgeId" },
+        { "type": "string", "const": "" }
+      ]
+    },
+    "ReportedEdgeId": {
+      "description": "Edge_ID as reported in FAULT_OBSTACLE. May be empty or name an Edge that is not in the Grid; the World_State_Graph still faults the Unit and adds no lock in that case (1.10).",
+      "type": "string",
+      "maxLength": 16,
+      "pattern": "^[A-Za-z0-9_]*$"
+    },
+    "UnitId": {
+      "type": "string",
+      "enum": ["unit1", "unit2"]
+    },
+    "FlightLevel": {
+      "description": "Altitude in integer feet above the testbed ground reference, or null for a ground Unit or a landed UAV (2.11).",
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "CommandId": {
+      "description": "Command identifier, unique within a Core_Engine run (6.4).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9-]+$"
+    },
+    "Seq": {
+      "description": "Per-Unit sequence number shared by telemetry and events (7.7).",
+      "type": "integer",
+      "minimum": 0
+    },
+    "TsMs": {
+      "description": "Device uptime in milliseconds (devices have no wall clock).",
+      "type": "integer",
+      "minimum": 0
+    },
+    "BatteryPct": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "DeviceUnitStatus": {
+      "description": "Unit_Status values a device reports. The Core_Engine derives OFFLINE and AWAITING_RESTORE itself.",
+      "type": "string",
+      "enum": ["IDLE", "MOVING", "FAULTED"]
+    }
+  }
+}

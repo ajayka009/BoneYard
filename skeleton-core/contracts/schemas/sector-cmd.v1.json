@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.boneyard.invalid/sector-cmd.v1.json",
+  "title": "boneyard/sector-cmd/v1",
+  "description": "Sector command on fleet/sectors/{zone}/cmd, QoS 1. COMPLETE is valid only for D2; PAD_STATE only for the Vertiport_Pads A1 and A4 (8.4, 8.8).",
+  "type": "object",
+  "required": ["schema", "sector", "command_id", "cmd"],
+  "properties": {
+    "schema": { "const": "boneyard/sector-cmd/v1" },
+    "sector": { "type": "string", "enum": ["D2", "A1", "A4"] },
+    "command_id": { "$ref": "defs.v1.json#/$defs/CommandId" },
+    "cmd": { "type": "string", "enum": ["COMPLETE", "PAD_STATE"] }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "cmd": { "const": "COMPLETE" } }, "required": ["cmd"] },
+      "then": { "$ref": "#/$defs/Complete" }
+    },
+    {
+      "if": { "properties": { "cmd": { "const": "PAD_STATE" } }, "required": ["cmd"] },
+      "then": { "$ref": "#/$defs/PadState" }
+    }
+  ],
+  "$defs": {
+    "Complete": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "sector", "command_id", "cmd"],
+      "properties": {
+        "schema": { "const": "boneyard/sector-cmd/v1" },
+        "sector": { "const": "D2" },
+        "command_id": { "$ref": "defs.v1.json#/$defs/CommandId" },
+        "cmd": { "const": "COMPLETE" }
+      }
+    },
+    "PadState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "sector", "command_id", "cmd", "state"],
+      "properties": {
+        "schema": { "const": "boneyard/sector-cmd/v1" },
+        "sector": { "type": "string", "enum": ["A1", "A4"] },
+        "command_id": { "$ref": "defs.v1.json#/$defs/CommandId" },
+        "cmd": { "const": "PAD_STATE" },
+        "state": { "type": "string", "enum": ["CLEAR", "INBOUND", "OCCUPIED"] }
+      }
+    }
+  }
+}

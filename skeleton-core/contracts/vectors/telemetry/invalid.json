@@ -1,0 +1,83 @@
+{
+  "kind": "telemetry",
+  "schema": "boneyard/telemetry/v1",
+  "cases": [
+    {
+      "name": "missing_flight_level",
+      "topic": "fleet/units/unit1/telemetry", "failure": "schema", "field": "flight_level_ft",
+      "payload": {"schema": "boneyard/telemetry/v1", "unit_id": "unit1", "seq": 1, "ts_ms": 1,
+        "node": "A1", "edge_id": "", "status": "IDLE", "battery_pct": 90}
+    },
+    {
+      "name": "battery_above_100",
+      "topic": "fleet/units/unit1/telemetry", "failure": "schema", "field": "battery_pct",
+      "payload": {"schema": "boneyard/telemetry/v1", "unit_id": "unit1", "seq": 1, "ts_ms": 1,
+        "node": "A1", "edge_id": "", "status": "IDLE", "battery_pct": 101, "flight_level_ft": null}
+    },
+    {
+      "name": "battery_not_integer",
+      "topic": "fleet/units/unit1/telemetry", "failure": "schema", "field": "battery_pct",
+      "payload": {"schema": "boneyard/telemetry/v1", "unit_id": "unit1", "seq": 1, "ts_ms": 1,
+        "node": "A1", "edge_id": "", "status": "IDLE", "battery_pct": 50.5, "flight_level_ft": null}
+    },
+    {
+      "name": "flight_level_above_max",
+      "topic": "fleet/units/unit1/telemetry", "failure": "schema", "field": "flight_level_ft",
+      "payload": {"schema": "boneyard/telemetry/v1", "unit_id": "unit1", "seq": 1, "ts_ms": 1,
+        "node": "A1", "edge_id": "", "status": "IDLE", "battery_pct": 90, "flight_level_ft": 10001}
+    },
+    {
+      "name": "node_outside_grid",
+      "topic": "fleet/units/unit1/telemetry", "failure": "schema", "field": "node",
+      "payload": {"schema": "boneyard/telemetry/v1", "unit_id": "unit1", "seq": 1, "ts_ms": 1,
+        "node": "E1", "edge_id": "", "status": "IDLE", "battery_pct": 90, "flight_level_ft": null}
+    },
+    {
+      "name": "edge_not_in_grid",
+      "topic": "fleet/units/unit1/telemetry", "failure": "schema", "field": "edge_id",
+      "payload": {"schema": "boneyard/telemetry/v1", "unit_id": "unit1", "seq": 1, "ts_ms": 1,
+        "node": "A1", "edge_id": "A1_B2", "status": "MOVING", "battery_pct": 90, "flight_level_ft": null}
+    },
+    {
+      "name": "derived_status_offline",
+      "topic": "fleet/units/unit1/telemetry", "failure": "schema", "field": "status",
+      "payload": {"schema": "boneyard/telemetry/v1", "unit_id": "unit1", "seq": 1, "ts_ms": 1,
+        "node": "A1", "edge_id": "", "status": "OFFLINE", "battery_pct": 90, "flight_level_ft": null}
+    },
+    {
+      "name": "negative_seq",
+      "topic": "fleet/units/unit1/telemetry", "failure": "schema", "field": "seq",
+      "payload": {"schema": "boneyard/telemetry/v1", "unit_id": "unit1", "seq": -1, "ts_ms": 1,
+        "node": "A1", "edge_id": "", "status": "IDLE", "battery_pct": 90, "flight_level_ft": null}
+    },
+    {
+      "name": "extra_property",
+      "topic": "fleet/units/unit1/telemetry", "failure": "schema", "field": "speed",
+      "payload": {"schema": "boneyard/telemetry/v1", "unit_id": "unit1", "seq": 1, "ts_ms": 1,
+        "node": "A1", "edge_id": "", "status": "IDLE", "battery_pct": 90, "flight_level_ft": null, "speed": 3}
+    },
+    {
+      "name": "unsupported_version",
+      "topic": "fleet/units/unit1/telemetry", "failure": "version", "field": "schema",
+      "payload": {"schema": "boneyard/telemetry/v2", "unit_id": "unit1", "seq": 1, "ts_ms": 1,
+        "node": "A1", "edge_id": "", "status": "IDLE", "battery_pct": 90, "flight_level_ft": null}
+    },
+    {
+      "name": "payload_unit_differs_from_topic",
+      "topic": "fleet/units/unit2/telemetry", "failure": "topic", "field": "unit_id",
+      "payload": {"schema": "boneyard/telemetry/v1", "unit_id": "unit1", "seq": 1, "ts_ms": 1,
+        "node": "A1", "edge_id": "", "status": "IDLE", "battery_pct": 90, "flight_level_ft": null}
+    },
+    {
+      "name": "topic_unit_not_allowed",
+      "topic": "fleet/units/unit3/telemetry", "failure": "topic", "field": "unit_id",
+      "payload": {"schema": "boneyard/telemetry/v1", "unit_id": "unit1", "seq": 1, "ts_ms": 1,
+        "node": "A1", "edge_id": "", "status": "IDLE", "battery_pct": 90, "flight_level_ft": null}
+    },
+    {
+      "name": "truncated_json",
+      "topic": "fleet/units/unit1/telemetry", "failure": "json",
+      "payload_raw": "{\"schema\":\"boneyard/telemetry/v1\",\"unit_id\":\"unit1\",\"seq\":1"
+    }
+  ]
+}

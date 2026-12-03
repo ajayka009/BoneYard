@@ -1,0 +1,41 @@
+{
+  "kind": "sector-alert",
+  "schema": "boneyard/sector-alert/v1",
+  "cases": [
+    {
+      "name": "unknown_trigger",
+      "topic": "fleet/sectors/D2/alert", "failure": "schema", "field": "trigger",
+      "payload": {"schema": "boneyard/sector-alert/v1", "sector": "D2", "trigger": "DOUBLE", "ts_ms": 1}
+    },
+    {
+      "name": "sector_not_d2",
+      "topic": "fleet/sectors/D2/alert", "failure": "schema", "field": "sector",
+      "payload": {"schema": "boneyard/sector-alert/v1", "sector": "A1", "trigger": "SHORT", "ts_ms": 1}
+    },
+    {
+      "name": "missing_ts_ms",
+      "topic": "fleet/sectors/D2/alert", "failure": "schema", "field": "ts_ms",
+      "payload": {"schema": "boneyard/sector-alert/v1", "sector": "D2", "trigger": "SHORT"}
+    },
+    {
+      "name": "extra_property",
+      "topic": "fleet/sectors/D2/alert", "failure": "schema", "field": "unit_id",
+      "payload": {"schema": "boneyard/sector-alert/v1", "sector": "D2", "trigger": "SHORT", "ts_ms": 1, "unit_id": "unit1"}
+    },
+    {
+      "name": "unsupported_version",
+      "topic": "fleet/sectors/D2/alert", "failure": "version", "field": "schema",
+      "payload": {"schema": "boneyard/sector-alert/v2", "sector": "D2", "trigger": "SHORT", "ts_ms": 1}
+    },
+    {
+      "name": "topic_zone_not_allowed",
+      "topic": "fleet/sectors/A1/alert", "failure": "topic", "field": "sector",
+      "payload": {"schema": "boneyard/sector-alert/v1", "sector": "D2", "trigger": "SHORT", "ts_ms": 1}
+    },
+    {
+      "name": "empty_payload",
+      "topic": "fleet/sectors/D2/alert", "failure": "json",
+      "payload_raw": ""
+    }
+  ]
+}

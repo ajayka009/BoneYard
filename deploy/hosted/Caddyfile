@@ -1,0 +1,35 @@
+# Public demo: shared Basic Auth for the selector and both apps.
+{
+    auto_https disable_redirects
+    admin off
+}
+
+(shared_auth) {
+    basic_auth {
+        demo {$BONEYARD_AUTH_HASH}
+    }
+}
+
+(shared_headers) {
+    header Strict-Transport-Security "max-age=31536000"
+    header X-Content-Type-Options "nosniff"
+    header Referrer-Policy "no-referrer"
+}
+
+{$BONEYARD_DOMAIN}:443 {
+    redir https://app1.{$BONEYARD_DOMAIN}{uri} temporary
+}
+
+app1.{$BONEYARD_DOMAIN}:443 {
+    encode gzip
+    import shared_auth
+    import shared_headers
+    reverse_proxy app1:8000
+}
+
+app2.{$BONEYARD_DOMAIN}:443 {
+    encode gzip
+    import shared_auth
+    import shared_headers
+    reverse_proxy app2:8000
+}

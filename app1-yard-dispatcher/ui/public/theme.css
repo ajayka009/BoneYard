@@ -1,0 +1,28 @@
+/*
+ * Yard Control Tower theme (dark mode, Requirement 15.6). Loaded by the Dashboard from
+ * `hello.theme_url`. It overrides only the core --by-* tokens, so core components pick up the
+ * yard palette without any core file change (Requirement 13.5).
+ */
+:root {
+  --by-bg: #0b1117;
+  --by-panel: #131c26;
+  --by-fg: #e4ebf3;
+  --by-muted: #8795a6;
+  --by-ok: #10b981;
+  --by-warn: #f59e0b;
+  --by-fail: #ef4444;
+  --by-edge: #2a3645;
+  --by-accent: #22d3ee;
+  --by-font: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+
+  /* Block states (Requirement 15.6): locked red over reserved cyan over free emerald. */
+  --yard-block-free: #10b981;
+  --yard-block-reserved: #22d3ee;
+  --yard-block-locked: #ef4444;
+}
+
+html,
+body {
+  background: var(--by-bg);
+  color: var(--by-fg);
+}

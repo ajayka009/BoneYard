@@ -1,0 +1,29 @@
+{
+  "kind": "sector-cmd",
+  "schema": "boneyard/sector-cmd/v1",
+  "cases": [
+    {
+      "name": "complete_d2",
+      "topic": "fleet/sectors/D2/cmd",
+      "payload": {"schema": "boneyard/sector-cmd/v1", "sector": "D2", "command_id": "r7f3a91c2-000030", "cmd": "COMPLETE"}
+    },
+    {
+      "name": "pad_state_a1_inbound",
+      "topic": "fleet/sectors/A1/cmd",
+      "payload": {"schema": "boneyard/sector-cmd/v1", "sector": "A1", "command_id": "r7f3a91c2-000031", "cmd": "PAD_STATE",
+        "state": "INBOUND"}
+    },
+    {
+      "name": "pad_state_a4_clear",
+      "topic": "fleet/sectors/A4/cmd",
+      "payload": {"schema": "boneyard/sector-cmd/v1", "sector": "A4", "command_id": "r7f3a91c2-000032", "cmd": "PAD_STATE",
+        "state": "CLEAR"}
+    },
+    {
+      "name": "pad_state_a4_occupied",
+      "topic": "fleet/sectors/A4/cmd",
+      "payload": {"schema": "boneyard/sector-cmd/v1", "sector": "A4", "command_id": "r7f3a91c2-000033", "cmd": "PAD_STATE",
+        "state": "OCCUPIED"}
+    }
+  ]
+}

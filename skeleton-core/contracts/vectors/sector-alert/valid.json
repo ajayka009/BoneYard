@@ -1,0 +1,16 @@
+{
+  "kind": "sector-alert",
+  "schema": "boneyard/sector-alert/v1",
+  "cases": [
+    {
+      "name": "long_press",
+      "topic": "fleet/sectors/D2/alert",
+      "payload": {"schema": "boneyard/sector-alert/v1", "sector": "D2", "trigger": "LONG", "ts_ms": 71234}
+    },
+    {
+      "name": "short_press",
+      "topic": "fleet/sectors/D2/alert",
+      "payload": {"schema": "boneyard/sector-alert/v1", "sector": "D2", "trigger": "SHORT", "ts_ms": 0}
+    }
+  ]
+}

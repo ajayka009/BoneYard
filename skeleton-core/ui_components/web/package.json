@@ -1,0 +1,36 @@
+{
+  "name": "@boneyard/ui-components",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BONE-YARD Dashboard core web components (Lit). Renders server-provided view models only.",
+  "type": "module",
+  "main": "./dist/boneyard-ui.js",
+  "module": "./dist/boneyard-ui.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/boneyard-ui.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc --noEmit -p tsconfig.json && vite build && tsc -p tsconfig.build.json",
+    "test": "vitest run --passWithNoTests",
+    "e2e": "playwright test",
+    "dev": "vite build --watch"
+  },
+  "dependencies": {
+    "lit": "^3.2.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "happy-dom": "^17.4.4",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.7"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "kind": "telemetry",
+  "schema": "boneyard/telemetry/v1",
+  "cases": [
+    {
+      "name": "moving_on_edge_fl150",
+      "topic": "fleet/units/unit1/telemetry",
+      "payload": {"schema": "boneyard/telemetry/v1", "unit_id": "unit1", "seq": 42, "ts_ms": 183020,
+        "node": "B2", "edge_id": "B2_C2", "status": "MOVING", "battery_pct": 87, "flight_level_ft": 150}
+    },
+    {
+      "name": "idle_at_home_ground",
+      "topic": "fleet/units/unit2/telemetry",
+      "payload": {"schema": "boneyard/telemetry/v1", "unit_id": "unit2", "seq": 0, "ts_ms": 0,
+        "node": "A4", "edge_id": "", "status": "IDLE", "battery_pct": 100, "flight_level_ft": null}
+    },
+    {
+      "name": "faulted_battery_zero_max_fl",
+      "topic": "fleet/units/unit1/telemetry",
+      "payload": {"schema": "boneyard/telemetry/v1", "unit_id": "unit1", "seq": 9001, "ts_ms": 5000000,
+        "node": "D4", "edge_id": "D3_D4", "status": "FAULTED", "battery_pct": 0, "flight_level_ft": 10000}
+    },
+    {
+      "name": "idle_fl_zero",
+      "topic": "fleet/units/unit2/telemetry",
+      "payload": {"schema": "boneyard/telemetry/v1", "unit_id": "unit2", "seq": 7, "ts_ms": 7000,
+        "node": "D2", "edge_id": "", "status": "IDLE", "battery_pct": 35, "flight_level_ft": 0}
+    }
+  ]
+}

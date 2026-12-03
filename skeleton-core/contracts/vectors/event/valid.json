@@ -1,0 +1,90 @@
+{
+  "kind": "event",
+  "schema": "boneyard/event/v1",
+  "cases": [
+    {
+      "name": "node_reached_a2",
+      "topic": "fleet/units/unit1/event",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit1", "seq": 43, "ts_ms": 184000,
+        "type": "NODE_REACHED", "node": "A2"}
+    },
+    {
+      "name": "route_complete_d2",
+      "topic": "fleet/units/unit2/event",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit2", "seq": 88, "ts_ms": 240100,
+        "type": "ROUTE_COMPLETE", "command_id": "r7f3a91c2-000014", "node": "D2"}
+    },
+    {
+      "name": "fault_obstacle_b2_c2",
+      "topic": "fleet/units/unit1/event",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit1", "seq": 57, "ts_ms": 191440,
+        "type": "FAULT_OBSTACLE", "edge_id": "B2_C2", "node": "B2", "flight_level_ft": 150, "cause": "TOF_OBSTACLE"}
+    },
+    {
+      "name": "fault_obstacle_empty_edge",
+      "topic": "fleet/units/unit2/event",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit2", "seq": 3, "ts_ms": 3000,
+        "type": "FAULT_OBSTACLE", "edge_id": "", "node": "A4", "flight_level_ft": null, "cause": "TOF_ERROR"}
+    },
+    {
+      "name": "fault_obstacle_undefined_edge",
+      "topic": "fleet/units/unit1/event",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit1", "seq": 4, "ts_ms": 4000,
+        "type": "FAULT_OBSTACLE", "edge_id": "A1_B2", "node": "A1", "flight_level_ft": null, "cause": "LINE_LOST"}
+    },
+    {
+      "name": "cmd_rejected_busy",
+      "topic": "fleet/units/unit2/event",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit2", "seq": 12, "ts_ms": 5100,
+        "type": "CMD_REJECTED", "command_id": "r7f3a91c2-000009", "reason": "BUSY"}
+    },
+    {
+      "name": "cmd_rejected_unit_faulted",
+      "topic": "fleet/units/unit2/event",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit2", "seq": 32, "ts_ms": 97100,
+        "type": "CMD_REJECTED", "command_id": "r7f3a91c2-000044", "reason": "UNIT_FAULTED"}
+    },
+    {
+      "name": "recovered_c2",
+      "topic": "fleet/units/unit1/event",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit1", "seq": 70, "ts_ms": 260000,
+        "type": "RECOVERED", "node": "C2"}
+    },
+    {
+      "name": "halted_on_edge",
+      "topic": "fleet/units/unit2/event",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit2", "seq": 31, "ts_ms": 96020,
+        "type": "HALTED", "command_id": "r7f3a91c2-000040", "node": "B3", "edge_id": "B3_C3", "flight_level_ft": 300}
+    },
+    {
+      "name": "halted_at_node",
+      "topic": "fleet/units/unit1/event",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit1", "seq": 64, "ts_ms": 201310,
+        "type": "HALTED", "command_id": "r7f3a91c2-000041", "node": "A2", "edge_id": "", "flight_level_ft": null}
+    },
+    {
+      "name": "aux_done",
+      "topic": "fleet/units/unit1/event",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit1", "seq": 5, "ts_ms": 6000,
+        "type": "AUX_DONE", "command_id": "r7f3a91c2-000002"}
+    },
+    {
+      "name": "position_lost",
+      "topic": "fleet/units/unit2/event",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit2", "seq": 14, "ts_ms": 14000,
+        "type": "POSITION_LOST"}
+    },
+    {
+      "name": "status_offline_last_will",
+      "topic": "fleet/units/unit1/event",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit1", "seq": null, "ts_ms": null,
+        "type": "STATUS_OFFLINE", "lwt": true}
+    },
+    {
+      "name": "status_offline_heartbeat_loss",
+      "topic": "fleet/units/unit2/event",
+      "payload": {"schema": "boneyard/event/v1", "unit_id": "unit2", "seq": null, "ts_ms": null,
+        "type": "STATUS_OFFLINE", "lwt": false}
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+[project]
+name = "boneyard-core"
+version = "0.1.0"
+description = "BONE-YARD Skeleton_Core: contracts, core engine, dashboard, simulator, MAVLink bridge, testkit"
+requires-python = ">=3.12"
+dependencies = [
+    "langgraph>=0.2",
+    "langchain-core>=0.3",
+    "aiomqtt>=2,<3",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "pydantic>=2,<3",
+    "pydantic-settings>=2",
+    "jsonschema>=4.21",
+    "structlog>=24",
+    "referencing>=0.30",
+    "websockets>=12",
+]
+
+[project.optional-dependencies]
+mavlink = ["pymavlink>=2.4"]
+# Optional Anthropic provider for the LLM demo path (task 30.1; Requirement 30.1). Not installed by
+# default: the core and both app suites run without it.
+llm-anthropic = ["langchain-anthropic>=0.3"]
+
+# Core_Engine entry point (task 11.3); also runnable as `python -m core_engine`.
+[project.scripts]
+boneyard-core = "core_engine.main:console_main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "hypothesis>=6.100",
+]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+# Several packages live in folders whose names differ from the package name
+# (design "Repository structure"), so every package is mapped explicitly.
+[tool.setuptools]
+packages = [
+    "contracts",
+    "core_engine",
+    "core_engine.world_state",
+    "core_engine.planning",
+    "core_engine.gate",
+    "core_engine.actions",
+    "core_engine.agent",
+    "core_engine.publishing",
+    "core_engine.mqtt",
+    "core_engine.operator",
+    "core_engine.scenarios",
+    "core_engine.boundary",
+    "ui_components",
+    "virtual_hardware",
+    "mavlink_bridge",
+    "boneyard_testkit",
+    "boneyard_testkit.core_props",
+    "boneyard_testkit.runner_props",
+    "boneyard_testkit.d18_props",
+    "boneyard_testkit.strategies",
+]
+
+# The JSON Schemas and golden vectors ship inside the `contracts` package so the
+# Message_Codec can load them with importlib.resources from an installed wheel.
+[tool.setuptools.package-data]
+contracts = ["schemas/*.json", "vectors/*.md", "vectors/*/*.json"]
+
+[tool.setuptools.package-dir]
+contracts = "contracts"
+core_engine = "core_engine"
+ui_components = "ui_components"
+virtual_hardware = "edge_nodes/virtual_hardware"
+mavlink_bridge = "edge_nodes/mavlink_bridge"
+boneyard_testkit = "testkit"

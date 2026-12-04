@@ -104,6 +104,8 @@ export function reduceMessage(state: DashboardState, msg: ServerMessage): Dashbo
         hello: msg,
         engineStatus: msg.engine_status,
         trace: [],
+        // A reconnect starts a fresh session: a rejection from the previous socket is stale.
+        lastControlResult: null,
         demoScenarios: msg.demo_scenarios ?? [],
         scenarioStatus: msg.scenario_status ?? state.scenarioStatus,
       };
@@ -125,6 +127,9 @@ export function reduceMessage(state: DashboardState, msg: ServerMessage): Dashbo
       return { ...state, version: msg.version, view: applyDelta(state.view, msg.changes) };
     case "trace":
       return { ...state, trace: appendTrace(state.trace, msg.entry) };
+    case "trace_reset":
+      // The server cleared its trace history (12.7); the sequence counter continues.
+      return { ...state, trace: [] };
     case "engine_status":
       return { ...state, engineStatus: msg.engine_status };
     case "tick":

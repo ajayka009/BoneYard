@@ -13,6 +13,7 @@ from boneyard_testkit.scenario import ScenarioHarness
 from boneyard_testkit.scripted_llm import ScriptedChatModel
 from core_engine.actions.models import ReasonCode
 from core_engine.agent.fallback import AgentMode
+from core_engine.agent.graph import TraceItem
 from core_engine.operator.controls import RESET_BUDGET_S, ControlService
 from core_engine.scenarios.actions import Reset
 from core_engine.settings import RunMode
@@ -152,6 +153,21 @@ async def test_judge_reset_restores_the_simulation_and_keeps_agent_mode() -> Non
         # The wayside is green again, so a new alert raises a new Incident.
         await h.simulator.trigger_alert("SHORT")
         await h.wait_until(lambda s: len(s.incidents) == 1, what="new Incident after reset")
+
+
+async def test_judge_reset_clears_trace_and_broadcasts_trace_reset() -> None:
+    async with ScenarioHarness() as h:
+        await h.advance(1.0)
+        ws = await h.connect_ws()
+        h.engine.hub.trace_sink(TraceItem("model_text", h.clock.now(), None, {"text": "stale"}))
+
+        ws.send({"type": "sim.reset"})
+
+        result = await ws.wait_for(lambda m: m.get("type") == "control_result")
+        assert result["accepted"] is True
+        reset = await ws.wait_for(lambda m: m.get("type") == "trace_reset")
+        assert reset == {"type": "trace_reset"}
+        assert all(entry.data.get("text") != "stale" for entry in h.engine.hub.trace_buffer)
 
 
 async def test_reset_publishes_no_pending_command_of_the_cancelled_cycle() -> None:

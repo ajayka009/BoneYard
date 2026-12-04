@@ -1,7 +1,7 @@
 // Judge_Control_Bar (Requirement 12.4, 13.6, 13.9). Rendered only in SIM. It drives the
 // Virtual_Hardware_Simulator through allow-listed controls and holds no safety logic: every
 // argument is validated by the Core_Engine (`BAD_ARGUMENT`, 12.8), and the rejection reason is
-// shown beside the bar (13.9). Edge, Node, and Unit choices come from the server view model;
+// shown beside the bar (13.9). Edge and Unit choices come from the server view model;
 // the obstacle label comes from `hello.control_labels` ("Inject DAA conflict" in App 2).
 //
 // It also offers Incident_Retry and Incident_Cancel for the Incidents the server lists in
@@ -21,7 +21,8 @@
 // Start here guidance (37): the first catalogue entry carries a `Recommended` badge and, while
 // no run has been observed in this component instance, a Start here card above the catalogue
 // offers the same first entry as the obvious first preset. Both are server-catalogue driven;
-// the card hides on the first status other than IDLE and stays hidden across a reconnect.
+// the card hides on the first status other than IDLE and returns when the status is IDLE again
+// (a Judge reset clears the run status).
 //
 // Theming: apps restyle the bar through `--by-ok`, `--by-warn`, `--by-fail`, `--by-muted`.
 
@@ -38,18 +39,25 @@ import type {
   ScenarioStatusPayload,
 } from "./protocol.js";
 
-/** Control types this bar sends; rejections of these are shown beside it. */
-export const JUDGE_BAR_CONTROLS: ReadonlySet<string> = new Set([
+/** Control types only this bar sends. A rejection of one is shown even when the tracker cannot
+ *  match it (for example after a reconnect). */
+export const BAR_ONLY_CONTROLS: ReadonlySet<string> = new Set([
   "sim.trigger_alert",
   "sim.place_obstacle",
-  "op.clear_obstacle",
   "sim.kill_unit",
-  "op.restore_unit",
   "sim.set_battery",
   "sim.reset",
   "sim.run_scenario",
   "sim.cancel_scenario",
   "sim.reconnect_unit",
+]);
+
+/** Control types this bar sends; kept for compatibility. Shared Operator controls
+ *  (`op.clear_obstacle`) are included, but their rejections are shown only when this bar sent
+ *  them. `op.restore_unit` lives in the E-Stop bar and is deliberately absent. */
+export const JUDGE_BAR_CONTROLS: ReadonlySet<string> = new Set([
+  ...BAR_ONLY_CONTROLS,
+  "op.clear_obstacle",
 ]);
 
 /** Scenario control types; their rejections are shown beside the Demo Scenarios area. */
@@ -127,7 +135,6 @@ export class ByJudgeBar extends LitElement {
     scenarioStatus: { attribute: false },
     edgeId: { state: true },
     unitId: { state: true },
-    node: { state: true },
     battery: { state: true },
     incidentId: { state: true },
     cancelReason: { state: true },
@@ -143,7 +150,6 @@ export class ByJudgeBar extends LitElement {
   declare scenarioStatus: ScenarioStatusPayload | null;
   declare edgeId: string;
   declare unitId: string;
-  declare node: string;
   declare battery: string;
   declare incidentId: string;
   declare cancelReason: string;
@@ -167,13 +173,11 @@ export class ByJudgeBar extends LitElement {
     this.scenarioStatus = null;
     this.edgeId = "";
     this.unitId = "";
-    this.node = "";
     this.battery = "100";
     this.incidentId = "";
     this.cancelReason = "";
     this.edgeSelect = makeSelect("edge-select", "Edge", (v) => (this.edgeId = v));
     this.unitSelect = makeSelect("unit-select", "Unit", (v) => (this.unitId = v));
-    this.nodeSelect = makeSelect("node-select", "Restore Node", (v) => (this.node = v));
     this.incidentSelect = makeSelect("incident-select", "Incident", (v) => (this.incidentId = v));
   }
 
@@ -181,7 +185,6 @@ export class ByJudgeBar extends LitElement {
   // Lit template is not kept by every DOM implementation (happy-dom drops its parts).
   private readonly edgeSelect: HTMLSelectElement;
   private readonly unitSelect: HTMLSelectElement;
-  private readonly nodeSelect: HTMLSelectElement;
   private readonly incidentSelect: HTMLSelectElement;
 
   static override styles = [
@@ -201,8 +204,10 @@ export class ByJudgeBar extends LitElement {
       }
       .group {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 0.3rem;
+        min-width: 0;
       }
       .group-label {
         font-size: 0.75rem;
@@ -220,6 +225,8 @@ export class ByJudgeBar extends LitElement {
         border: 1px solid var(--_edge);
         border-radius: 4px;
         padding: 0.15rem 0.45rem;
+        max-width: 100%;
+        min-width: 0;
       }
       input[type="number"] {
         width: 4.5rem;
@@ -257,12 +264,18 @@ export class ByJudgeBar extends LitElement {
         align-items: center;
         gap: 0.4rem 0.6rem;
       }
+      .scenario-state {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem 0.6rem;
+      }
       .scenario-launch {
         display: inline-flex;
         flex-direction: column;
         align-items: flex-start;
         text-align: left;
-        max-width: 18rem;
+        max-width: 100%;
       }
       .scenario-title {
         font-weight: 600;
@@ -348,10 +361,6 @@ export class ByJudgeBar extends LitElement {
     return Object.keys(this.view?.edges ?? {}).sort();
   }
 
-  private get nodeIds(): string[] {
-    return (this.view?.nodes ?? []).map((n) => n.id).sort();
-  }
-
   private get units(): { id: string; alias: string }[] {
     return Object.values(this.view?.units ?? {})
       .map((u) => ({ id: u.unit_id, alias: u.alias }))
@@ -368,13 +377,10 @@ export class ByJudgeBar extends LitElement {
     return ids.includes(this.unitId) ? this.unitId : (ids[0] ?? "");
   }
 
-  private get selectedNode(): string {
-    return this.nodeIds.includes(this.node) ? this.node : (this.nodeIds[0] ?? "");
-  }
-
   override willUpdate(): void {
-    if (this.scenarioStatus !== null && this.scenarioStatus.status !== "IDLE") {
-      this.hasObservedRun = true;
+    // The Start here card returns once the observed run is gone (a Judge reset sets IDLE).
+    if (this.scenarioStatus !== null) {
+      this.hasObservedRun = this.scenarioStatus.status !== "IDLE";
     }
     const off = !this.connected;
     syncOptions(this.edgeSelect, this.edgeIds.map((id) => ({ value: id, label: id })), this.selectedEdge);
@@ -383,14 +389,20 @@ export class ByJudgeBar extends LitElement {
       this.units.map((u) => ({ value: u.id, label: u.alias })),
       this.selectedUnit,
     );
-    syncOptions(this.nodeSelect, this.nodeIds.map((id) => ({ value: id, label: id })), this.selectedNode);
     syncOptions(
       this.incidentSelect,
       this.incidentIds.map((id) => ({ value: id, label: id })),
       this.selectedIncident,
     );
-    for (const s of [this.edgeSelect, this.unitSelect, this.nodeSelect]) s.disabled = off;
+    for (const s of [this.edgeSelect, this.unitSelect]) s.disabled = off;
     this.incidentSelect.disabled = off || this.incidentIds.length === 0;
+  }
+
+  /** Bar-only controls always show their rejection; shared controls only when this bar sent
+   *  them (13.9). */
+  private shouldShowRejection(type: string): boolean {
+    if (BAR_ONLY_CONTROLS.has(type)) return true;
+    return this.tracker.rejectionFor(this.lastResult) !== null;
   }
 
   private rejection() {
@@ -400,9 +412,7 @@ export class ByJudgeBar extends LitElement {
     if (t === null) return nothing;
     // Scenario rejections are shown beside the Demo Scenarios area instead.
     if (SCENARIO_CONTROLS.has(t)) return nothing;
-    // Simulator controls are sent only by this bar; shared Operator controls only when this
-    // bar sent them.
-    if (!JUDGE_BAR_CONTROLS.has(t) && this.tracker.rejectionFor(r) === null) return nothing;
+    if (!this.shouldShowRejection(t)) return nothing;
     return html`<div class="rejection" role="alert" data-testid="judge-rejection">
       ${t} rejected: <code>${r.reason_code}</code> ${r.message}
     </div>`;
@@ -413,19 +423,26 @@ export class ByJudgeBar extends LitElement {
     if (r === null || r.accepted) return nothing;
     const t = controlType(r.control);
     if (t === null || !SCENARIO_CONTROLS.has(t)) return nothing;
+    if (!this.shouldShowRejection(t)) return nothing;
     return html`<span class="rejection scenario-rejection" role="alert" data-testid="scenario-rejection">
       ${t} rejected: <code>${r.reason_code}</code> ${r.message}
     </span>`;
   }
 
-  /** Progress pill and Stop while RUNNING; a terminal chip until the next run (13.11, 13.12). */
+  /** Progress pill and Stop while RUNNING; a terminal chip until the next run (13.11, 13.12).
+   *  The container is a polite live region so status changes are announced. */
   private scenarioState() {
     const s = this.scenarioStatus;
     if (s === null || s.status === "IDLE") return nothing;
     const off = !this.connected;
     const notLive = off ? html` <span class="not-live-tag">not live</span>` : nothing;
     if (s.status === "RUNNING") {
-      return html`<span class="pill ${off ? "not-live" : ""}" data-testid="scenario-progress"
+      return html`<span
+        class="scenario-state"
+        role="status"
+        aria-live="polite"
+        data-testid="scenario-state"
+        ><span class="pill ${off ? "not-live" : ""}" data-testid="scenario-progress"
           >${progressText(s)}</span
         >${notLive}
         <button
@@ -436,17 +453,24 @@ export class ByJudgeBar extends LitElement {
           @click=${() => this.sendControl({ type: "sim.cancel_scenario" })}
         >
           Stop
-        </button>`;
+        </button></span
+      >`;
     }
     if (!TERMINAL_STATUSES.has(s.status)) return nothing;
     return html`<span
+      class="scenario-state"
+      role="status"
+      aria-live="polite"
+      data-testid="scenario-state"
+      ><span
         class="chip chip-${s.status} ${off ? "not-live" : ""}"
         data-testid="scenario-chip"
         data-status=${s.status}
         >${s.status}: ${s.title ?? s.scenario_id ?? ""}${s.status === "FAILED" && s.error
           ? html` <span class="scenario-error" data-testid="scenario-error">${s.error}</span>`
           : nothing}</span
-      >${notLive}`;
+      >${notLive}</span
+    >`;
   }
 
   /** Start here card (37.1, 37.2, 37.4): names the first registered preset and offers one
@@ -513,7 +537,12 @@ export class ByJudgeBar extends LitElement {
       .filter((u) => u.sim_killed === true)
       .sort((a, b) => a.unit_id.localeCompare(b.unit_id));
     if (killed.length === 0) return nothing;
-    return html`<div class="group" data-testid="reconnect-group">
+    return html`<div
+      class="group"
+      role="group"
+      aria-label="Reconnect Units"
+      data-testid="reconnect-group"
+    >
       <span class="group-label">Reconnect</span>
       ${killed.map(
         (u) => html`<button
@@ -538,9 +567,8 @@ export class ByJudgeBar extends LitElement {
     const cancel = (c?.incident_cancel ?? []).find((x) => String(x.incident_id) === id);
     const retry = (c?.incident_retry ?? []).find((x) => String(x.incident_id) === id);
     const recovers = c?.unit_recover ?? [];
-    const restores = c?.unit_restore ?? [];
     return html`
-      <div class="group">
+      <div class="group" role="group" aria-label="Incident controls">
         <span class="group-label">Incident</span>
         ${this.incidentSelect}
         <button
@@ -573,27 +601,12 @@ export class ByJudgeBar extends LitElement {
         </button>
       </div>
       ${recovers.length > 0
-        ? html`<div class="group">
+        ? html`<div class="group" role="group" aria-label="Recover Units">
             <span class="group-label">Recover</span>
             ${recovers.map(
               (r) => html`<button
                 class="ok"
                 data-testid="judge-recover-${String(r.unit_id)}"
-                ?disabled=${off || !r.enabled}
-                @click=${() => this.sendControl(toWireControl(r))}
-              >
-                ${r.label}
-              </button>`,
-            )}
-          </div>`
-        : nothing}
-      ${restores.length > 0
-        ? html`<div class="group">
-            <span class="group-label">Restore</span>
-            ${restores.map(
-              (r) => html`<button
-                class="ok"
-                data-testid="judge-restore-${String(r.unit_id)}"
                 ?disabled=${off || !r.enabled}
                 @click=${() => this.sendControl(toWireControl(r))}
               >
@@ -610,11 +623,15 @@ export class ByJudgeBar extends LitElement {
     const off = !this.connected;
     const edge = this.selectedEdge;
     const unit = this.selectedUnit;
-    const node = this.selectedNode;
+    const edgeView = this.view?.edges[edge];
+    const unitView = this.view?.units[unit];
+    const edgeHasObstacle = edgeView?.obstacle === true;
+    const edgeClearable = edgeHasObstacle || edgeView?.locked === true;
+    const unitKilled = unitView?.sim_killed === true;
     const obstacleLabel = this.controlLabels["sim.place_obstacle"] ?? DEFAULT_OBSTACLE_LABEL;
     return html`
       <div class="bar" role="toolbar" aria-label="Judge control bar">
-        <div class="group">
+        <div class="group" role="group" aria-label="D2 alert">
           <span class="group-label">D2 alert</span>
           <button
             data-testid="alert-short"
@@ -632,13 +649,13 @@ export class ByJudgeBar extends LitElement {
           </button>
         </div>
 
-        <div class="group">
+        <div class="group" role="group" aria-label="Edge controls">
           <span class="group-label">Edge</span>
           ${this.edgeSelect}
           <button
             class="warn"
             data-testid="place-obstacle"
-            ?disabled=${off || edge === ""}
+            ?disabled=${off || edge === "" || edgeHasObstacle}
             @click=${() => this.sendControl({ type: "sim.place_obstacle", edge_id: edge })}
           >
             ${obstacleLabel}
@@ -646,31 +663,23 @@ export class ByJudgeBar extends LitElement {
           <button
             class="ok"
             data-testid="clear-obstacle"
-            ?disabled=${off || edge === ""}
+            ?disabled=${off || edge === "" || !edgeClearable}
             @click=${() => this.sendControl({ type: "op.clear_obstacle", edge_id: edge })}
           >
             Clear obstacle
           </button>
         </div>
 
-        <div class="group">
+        <div class="group" role="group" aria-label="Unit controls">
           <span class="group-label">Unit</span>
           ${this.unitSelect}
           <button
             class="fail"
             data-testid="kill-unit"
-            ?disabled=${off || unit === ""}
+            ?disabled=${off || unit === "" || unitKilled}
             @click=${() => this.sendControl({ type: "sim.kill_unit", unit_id: unit })}
           >
             Kill
-          </button>
-          ${this.nodeSelect}
-          <button
-            data-testid="restore-unit"
-            ?disabled=${off || unit === "" || node === ""}
-            @click=${() => this.sendControl({ type: "op.restore_unit", unit_id: unit, node })}
-          >
-            Restore at Node
           </button>
           <input
             type="number"
@@ -685,7 +694,7 @@ export class ByJudgeBar extends LitElement {
           />
           <button
             data-testid="set-battery"
-            ?disabled=${off || unit === ""}
+            ?disabled=${off || unit === "" || unitKilled}
             @click=${() =>
               this.sendControl({
                 type: "sim.set_battery",
@@ -697,7 +706,7 @@ export class ByJudgeBar extends LitElement {
           </button>
         </div>
 
-        <div class="group">
+        <div class="group" role="group" aria-label="Simulation reset">
           <button
             class="fail"
             data-testid="reset"

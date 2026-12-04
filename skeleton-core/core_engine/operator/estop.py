@@ -72,13 +72,15 @@ class SystemSubmitter(Protocol):
 
 
 class HaltTrace(Protocol):
-    """The part of the DashboardHub the E-Stop path needs."""
+    """The part of the DashboardHub the E-Stop and reset paths need."""
 
     def emit_halt(
         self, unit_id: str, session: str | None, command_id: str, incident_id: str | None = None
     ) -> Any: ...
 
     def note_halt_all_accepted(self, snapshot: WorldSnapshot | None = None) -> None: ...
+
+    def clear_trace(self) -> None: ...
 
 
 def _bad(message: str) -> ControlOutcome:

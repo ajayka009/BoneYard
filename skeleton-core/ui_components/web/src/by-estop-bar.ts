@@ -3,6 +3,7 @@
 //   - E-STOP (`fleet.halt_all`) and one halt control per Unit (`unit.halt`), disabled only
 //     while disconnected (25.6);
 //   - Unit_Recover (`unit.recover`) for each FAULTED Unit (25.6);
+//   - Unit_Restore (`op.restore_unit`) for each AWAITING_RESTORE Unit, in both Run_Modes;
 //   - a "HALT LATCHED" badge and Release (`unit.release`) for each latched Unit (25.15);
 //   - "Release all" (`fleet.release_all`) while the server lists it (25.16).
 // Every control comes from the server's `view.controls`; the E-STOP button is shown even before
@@ -161,8 +162,15 @@ export class ByEstopBar extends LitElement {
           )}
         </div>
         ${(c?.unit_recover ?? []).length > 0
-          ? html`<div class="group">
+          ? html`<div class="group" role="group" aria-label="Recover Units">
               ${c!.unit_recover.map((r) => this.button(r, "recover", `recover-${String(r.unit_id)}`))}
+            </div>`
+          : nothing}
+        ${(c?.unit_restore ?? []).length > 0
+          ? html`<div class="group" role="group" aria-label="Restore Units">
+              ${c!.unit_restore.map((r) =>
+                this.button(r, "recover", `restore-${String(r.unit_id)}`),
+              )}
             </div>`
           : nothing}
         ${latchedUnits.length > 0

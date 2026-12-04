@@ -94,7 +94,9 @@ export class ByIncidentControls extends LitElement {
         padding: 0.15rem 0.45rem;
       }
       input {
-        min-width: 14rem;
+        width: 14rem;
+        max-width: 100%;
+        min-width: 0;
       }
       button[disabled],
       input[disabled] {

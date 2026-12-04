@@ -21,10 +21,34 @@ export class ByTracePane extends LitElement {
   declare entries: TraceEntry[];
   declare live: boolean;
 
+  /** True while the viewport is at (or near) the newest entry. */
+  private stickToBottom = true;
+  private static readonly NEAR_BOTTOM_PX = 24;
+
+  private readonly onScroll = (): void => {
+    const remaining = this.scrollHeight - this.scrollTop - this.clientHeight;
+    this.stickToBottom = remaining <= ByTracePane.NEAR_BOTTOM_PX;
+  };
+
   constructor() {
     super();
     this.entries = [];
     this.live = false;
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.addEventListener("scroll", this.onScroll, { passive: true });
+  }
+
+  override disconnectedCallback(): void {
+    this.removeEventListener("scroll", this.onScroll);
+    super.disconnectedCallback();
+  }
+
+  override updated(): void {
+    // Follow new entries only while the user stays at the bottom; scrolling up pauses it.
+    if (this.stickToBottom) this.scrollTop = this.scrollHeight;
   }
 
   static override styles = [
@@ -119,7 +143,7 @@ export class ByTracePane extends LitElement {
       ${this.live ? nothing : html`<span class="not-live-tag">not live</span>`}
       ${this.entries.length === 0
         ? html`<p class="muted">No trace entries yet.</p>`
-        : html`<ol>
+        : html`<ol role="log" aria-live="polite" aria-label="Foreman trace">
             ${this.entries.map((e) => {
               const verdict =
                 e.kind === "validation_result" ? (e.data.approved ? "approved" : "rejected") : "";

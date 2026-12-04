@@ -1,10 +1,11 @@
 // Recovery_Pending panel (Requirement 10.10, 10.11, 10.13, 10.17, 13.13). For each Unit with a
 // Recovery_Pending it shows a badge with the blocking causes, the blocking Unit and its status,
-// and the far Node, plus the `RECOVERY_TIMEOUT` marker once timed out. For a timed-out record
-// it renders the Operator options the server listed in `view.controls.recovery_options`
-// (Restore_Unit for an OFFLINE/AWAITING_RESTORE blocker, enabled only in AWAITING_RESTORE;
-// `unit.halt` for the blocker; Incident_Cancel; `unit.release` when HALT_LATCHED is a cause).
-// A Unit whose last `RECOVER` was answered with `CMD_REJECTED` shows a rejection marker.
+// and the far Node, plus the `RECOVERY_TIMEOUT` marker once timed out. Units in
+// AWAITING_RESTORE are shown too. For a timed-out record it renders the Operator options the
+// server listed in `view.controls.recovery_options` (Unit_Halt for the blocker, Incident_Cancel,
+// `unit.release` when HALT_LATCHED is a cause); Restore_Unit controls are left to the E-Stop bar
+// so they are not duplicated. A Unit whose last `RECOVER` was answered with `CMD_REJECTED` shows
+// a rejection marker.
 
 import { LitElement, css, html, nothing } from "lit";
 import { themeTokens } from "./theme.js";
@@ -142,10 +143,17 @@ export class ByRecoveryPending extends LitElement {
     return (this.view?.nodes ?? []).map((n) => n.id).sort();
   }
 
-  /** Units shown by this panel: those with a Recovery_Pending or a `RECOVER` rejection. */
+  /** Units shown by this panel: those with a Recovery_Pending, a `RECOVER` rejection, or an
+   *  AWAITING_RESTORE status. Restore controls live in the E-Stop bar (both Run_Modes), so the
+   *  timed-out options here omit `op.restore_unit` to avoid duplicate buttons. */
   private get shownUnits(): UnitView[] {
     return Object.values(this.view?.units ?? {})
-      .filter((u) => u.recovery_pending !== undefined || u.last_recover_rejection !== undefined)
+      .filter(
+        (u) =>
+          u.recovery_pending !== undefined ||
+          u.last_recover_rejection !== undefined ||
+          u.status === "AWAITING_RESTORE",
+      )
       .sort((a, b) => a.unit_id.localeCompare(b.unit_id));
   }
 
@@ -233,7 +241,11 @@ export class ByRecoveryPending extends LitElement {
 
   private item(u: UnitView) {
     const rp = u.recovery_pending;
-    const options = rp?.timed_out ? (this.view?.controls?.recovery_options?.[u.unit_id] ?? []) : [];
+    const options = rp?.timed_out
+      ? (this.view?.controls?.recovery_options?.[u.unit_id] ?? []).filter(
+          (o) => o.type !== "op.restore_unit",
+        )
+      : [];
     return html`<li class=${rp?.timed_out ? "timed-out" : ""} data-testid="recovery-${u.unit_id}">
       <div class="head">
         <span class="badge">${u.alias}</span>

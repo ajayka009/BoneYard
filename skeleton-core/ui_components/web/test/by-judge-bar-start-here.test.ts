@@ -13,8 +13,9 @@ import type {
 // Start here guidance (Requirements 37.1–37.5). The first registered catalogue entry carries a
 // Recommended badge and a Start here card while no run has been observed in this component
 // instance. Both controls send the first entry's `sim.run_scenario`; the card hides on the first
-// status other than IDLE and stays hidden across a reconnect, and both are disabled while the
-// socket is closed. Only server-provided catalogue data is rendered: no app-specific ids.
+// status other than IDLE and returns once the observed status is IDLE again (a Judge reset), and
+// both are disabled while the socket is closed. Only server-provided catalogue data is rendered:
+// no app-specific ids.
 
 const catalogue: ScenarioCatalogueEntry[] = [
   {
@@ -106,21 +107,22 @@ describe("by-judge-bar Start here guidance", () => {
     expect(sent).toEqual([{ type: "sim.run_scenario", scenario_id: catalogue[0].id }]);
   });
 
-  it("hides the card once RUNNING and keeps it hidden after returning to IDLE", async () => {
+  it("hides the card during a run and shows it again when the status returns to IDLE", async () => {
     const { bar } = await mount();
     expect(q(bar, "start-here")).not.toBeNull();
     bar.scenarioStatus = runningStatus();
     await bar.updateComplete;
     expect(q(bar, "start-here")).toBeNull();
+    // A Judge reset clears the run status; the card is offered again.
     bar.scenarioStatus = idleStatus();
     await bar.updateComplete;
-    expect(q(bar, "start-here")).toBeNull();
-    // A reconnect re-sends the server's current status; the card stays hidden for this instance.
+    expect(q(bar, "start-here")).not.toBeNull();
+    // A reconnect that reports IDLE also shows the card.
     bar.connected = false;
     await bar.updateComplete;
     bar.connected = true;
     await bar.updateComplete;
-    expect(q(bar, "start-here")).toBeNull();
+    expect(q(bar, "start-here")).not.toBeNull();
   });
 
   it("renders neither the card nor the badge for an empty catalogue", async () => {

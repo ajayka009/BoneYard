@@ -165,6 +165,29 @@ def test_in_progress_incident_has_cancel_but_no_retry() -> None:
     assert len(c["incident_cancel"]) == 1 and c["incident_retry"] == []
 
 
+def test_unit_restore_control_for_every_awaiting_restore_unit() -> None:
+    s = _snap(unit2={"status": UnitStatus.AWAITING_RESTORE, "node": "C3"})
+    c = build_controls(s, ALIASES)
+    assert c["unit_restore"] == [
+        {
+            "type": "op.restore_unit",
+            "label": "Restore Loco-02 at C3",
+            "enabled": True,
+            "unit_id": "unit2",
+            "node": "C3",
+        }
+    ]
+    assert build_controls(_snap(), ALIASES)["unit_restore"] == []
+
+
+def test_placed_obstacles_mark_their_edges() -> None:
+    v = build_view(_snap(), 0.0, ALIASES, placed_obstacles=frozenset({"B2_C2"}))
+    assert v["edges"]["B2_C2"]["obstacle"] is True
+    assert "obstacle" not in v["edges"]["A1_A2"]
+    assert build_view(_snap(), 0.0, ALIASES)["edges"]["B2_C2"].get("obstacle") is None
+    json.dumps(v)  # still plain JSON
+
+
 def _pending(timed_out: bool, causes: set[RecoveryCause], blocker: str | None = "unit2",
              blocker_status: UnitStatus | None = UnitStatus.OFFLINE) -> RecoveryPending:
     return RecoveryPending(
@@ -426,4 +449,25 @@ async def test_hub_app_viewmodel_failure_keeps_last_value() -> None:
     hub = _hub(world, clock, app_viewmodel=vm)
     hub.refresh(_snap(1))
     assert hub.view["app"] == {"x": 1}
+    await world.aclose()
+
+
+async def test_hub_app_error_flag_follows_app_viewmodel_failures() -> None:
+    clock = FakeClock()
+    world = WorldStateGraph(clock)
+    calls = {"n": 0}
+
+    def vm(s, now):
+        calls["n"] += 1
+        if calls["n"] == 2:
+            raise RuntimeError("boom")
+        return {"x": calls["n"]}
+
+    hub = _hub(world, clock, app_viewmodel=vm)
+    assert hub.view["app"] == {"x": 1} and hub.view["app_error"] is False
+    hub.refresh(_snap(1))
+    assert hub.view["app"] == {"x": 1}  # last good app view kept
+    assert hub.view["app_error"] is True
+    hub.refresh(_snap(2))
+    assert hub.view["app"] == {"x": 3} and hub.view["app_error"] is False
     await world.aclose()

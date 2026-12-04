@@ -15,10 +15,11 @@ from pydantic import BaseModel, SecretStr
 from boneyard_testkit.fake_clock import FakeClock
 from core_engine.actions.models import ReasonCode
 from core_engine.agent.fallback import AgentMode, EngineStatus, ModeReason
+from core_engine.agent.graph import TraceItem
 from core_engine.settings import AppId, BoneyardSettings, RunMode
 from core_engine.world_state.graph import WorldStateGraph
 from ui_components.hub import DashboardHub, HubConfig
-from ui_components.protocol import ControlResultMessage
+from ui_components.protocol import ControlResultMessage, TraceResetMessage
 from ui_components.ratelimit import SessionRateLimiter
 from ui_components.server import (
     ControlOutcome,
@@ -320,3 +321,25 @@ def test_ws_without_reset_on_connect_does_not_reset() -> None:
     with _client(RunMode.SIM, h) as c, c.websocket_connect("/ws?session=tab-1") as ws:
         assert ws.receive_json()["type"] == "hello"
     assert h.calls == []
+
+
+def test_hub_clear_trace_broadcasts_trace_reset_and_empties_buffer() -> None:
+    clock = FakeClock()
+    hub = DashboardHub(
+        WorldStateGraph(clock), clock,
+        HubConfig(app="TestApp", run_mode=RunMode.SIM, aliases=ALIASES),
+        engine_status=EngineStatus(AgentMode.LLM, ModeReason.LLM_CONFIGURED, 0.0),
+    )
+    hub.trace_sink(TraceItem("model_text", 0.0, None, {"text": "before"}))
+    session = hub.connect("s1")
+    session.drain()  # hello, snapshot, and the replayed trace entry
+
+    hub.clear_trace()
+
+    assert hub.trace_buffer == ()
+    (reset,) = session.drain()
+    assert isinstance(reset, TraceResetMessage)
+    assert reset.model_dump() == {"type": "trace_reset"}
+    # The sequence counter continues, so post-reset entries keep increasing seq values.
+    hub.trace_sink(TraceItem("model_text", 1.0, None, {"text": "after"}))
+    assert [entry.seq for entry in hub.trace_buffer] == [2]

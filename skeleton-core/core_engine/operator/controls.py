@@ -219,6 +219,9 @@ class ControlService:
         self._simulator = simulator
         self._cycle_runner = cycle_runner
         self._scenarios = scenarios
+        # Dashboard hub: HALT trace entries, the "Release all" control, and the trace clear
+        # after a successful reset (12.7). None in tests that do not wire a Dashboard.
+        self._hub = hub
         # Waits until the ingress has applied every message the Broker already delivered; the
         # reset calls it before the simulator reset (Requirement 33.2). None when the transport
         # cannot report its queue (an external Broker client).
@@ -524,6 +527,10 @@ class ControlService:
         #    longer exists; drop them and any cycle they started.
         if self._cycle_runner is not None:
             await self._cycle_runner.cancel_all("reset")
+        # The run's trace history belongs to the state that no longer exists. Clear it for
+        # every session (Judge reset, new-session reset, and the runner's step-1 reset).
+        if self._hub is not None:
+            self._hub.clear_trace()
         elapsed = self._clock.now() - started
         if elapsed > RESET_BUDGET_S:
             _log.warning("reset_slow", elapsed_s=elapsed, budget_s=RESET_BUDGET_S, origin=origin)

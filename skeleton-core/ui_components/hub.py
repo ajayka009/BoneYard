@@ -57,6 +57,7 @@ from ui_components.protocol import (
     TickMessage,
     TraceEntry,
     TraceMessage,
+    TraceResetMessage,
     trace_entry_from_item,
 )
 from ui_components.viewmodels import AppViewModel, build_view, to_jsonable
@@ -169,6 +170,9 @@ class DashboardHub:
         self._trace_seq = itertools.count(1)
         self._release_all_shown = False
         self._app_view: Any = {}
+        # True when the Active_App's view model raised on the last build; the last good `app`
+        # view is kept, and the UI can show an error instead of a silently stale panel.
+        self._app_view_error: bool = False
         snap = world.current()
         self._rendered_snapshot: WorldSnapshot = snap
         self._view: dict[str, Any] = self._build(snap, clock.now())
@@ -315,11 +319,13 @@ class DashboardHub:
         if app_vm is not None:
             try:
                 self._app_view = to_jsonable(dict(app_vm(snapshot, now)))
+                self._app_view_error = False
             except Exception:
+                self._app_view_error = True
                 _log.exception("app_viewmodel_failed", version=snapshot.version)
                 # keep the last good app view rather than drop the panels
         killed = self._killed_units() if self._killed_units is not None else frozenset()
-        return build_view(
+        view = build_view(
             snapshot,
             now,
             self._config.aliases,
@@ -331,6 +337,8 @@ class DashboardHub:
                 self._placed_obstacles() if self._placed_obstacles is not None else frozenset()
             ),
         )
+        view["app_error"] = self._app_view_error
+        return view
 
     def refresh(self, snapshot: WorldSnapshot | None = None) -> None:
         """Rebuild the view model for `snapshot` (default: the current snapshot) and send a
@@ -366,6 +374,16 @@ class DashboardHub:
     def trace_sink(self, item: TraceItem) -> None:
         """`ForemanDeps.trace` sink: Foreman model text, Tool_Calls, and Validation_Results."""
         self._append_trace(trace_entry_from_item(item, next(self._trace_seq)))
+
+    def clear_trace(self) -> None:
+        """Drop the trace history and tell every session to clear its trace pane (12.7).
+
+        Called after a successful simulation reset (Judge, new browser session, or the
+        runner's step-1 reset). The sequence counter is deliberately not reset, so entries
+        emitted afterwards keep increasing ``seq`` values.
+        """
+        self._trace.clear()
+        self.broadcast(TraceResetMessage())
 
     def emit_halt(
         self,

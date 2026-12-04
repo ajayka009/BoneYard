@@ -102,7 +102,15 @@ export class ByBlockState extends LitElement {
 
   private renderTile(edge: string, b: BlockState) {
     const title = `${edge}: ${b.color}${b.locked ? " (locked)" : ""}${b.reserved ? " (reserved)" : ""}`;
-    return html`<div class="tile ${b.color}" data-edge=${edge} title=${title}>${edge}</div>`;
+    return html`<div
+      class="tile ${b.color}"
+      data-edge=${edge}
+      title=${title}
+      role="img"
+      aria-label=${title}
+    >
+      ${edge}
+    </div>`;
   }
 
   private renderReserved(unit: string, r: ReservedRow) {
@@ -120,7 +128,7 @@ export class ByBlockState extends LitElement {
     const reserved = Object.entries(v.reserved ?? {});
     return html`<div class="panel ${this.live ? "" : "not-live"}">
       ${!this.connected ? html`<div class="tag">disconnected</div>` : nothing}
-      ${!this.live ? html`<div class="tag">not live</div>` : nothing}
+      ${this.connected && !this.live ? html`<div class="tag">not live</div>` : nothing}
       <h3>Block state</h3>
       <div class="legend">
         <span><span class="swatch" style="background: var(--yard-block-free, #10b981)"></span>free</span>

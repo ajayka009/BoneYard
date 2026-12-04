@@ -1234,7 +1234,7 @@ Conventions used by every task:
     - Verify: `grep -c "8001" README.md`
     - _Requirements: 31.8, 31.9, 31.10, 31.11, 35.1, 36.7, 38.7, 39.4_
 
-- [x] 44. Final checkpoint - Presenter flow and demo verification
+- [-] 44. Final checkpoint - Presenter flow and demo verification
   - Run `.venv/bin/python -m pytest skeleton-core/tests -q -m "not scenario_slow"`, `.venv/bin/python -m pytest app1-yard-dispatcher/tests -q -m "not scenario_slow"`, `.venv/bin/python -m pytest app2-drone-dfr-utm/tests -q -m "not scenario_slow"`, `.venv/bin/python -m pytest skeleton-core/tests/test_launcher_e2e.py -q -m scenario_slow`, `npm --prefix skeleton-core/ui_components/web test`, `npm --prefix skeleton-core/ui_components/web run build`, `npm --prefix skeleton-core/ui_components/web run e2e -- --project=chromium`, and `.venv/bin/python scripts/run_app_suites.py --trigger save`; confirm `test_boundary_live.py` and both app `test_boundary.py` report no violations and that the hook run excludes `scenario_slow` and Playwright.
   - Ensure all tests pass, ask the user if questions arise.
 

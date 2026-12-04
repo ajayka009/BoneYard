@@ -118,4 +118,29 @@ describe("reduceMessage", () => {
     s = reduceMessage(s, hello);
     expect(s.trace).toEqual([]);
   });
+
+  it("clears the trace on trace_reset and stale control results on hello", () => {
+    const entry = {
+      type: "trace" as const,
+      entry: { seq: 1, kind: "model_text", at: 1, incident_id: null, data: { text: "t1" } },
+    };
+    let s = reduceMessage(initialState(), entry);
+    s = reduceMessage(s, {
+      type: "control_result",
+      accepted: false,
+      control: { type: "sim.reset" },
+      reason_code: "BAD_ARGUMENT",
+      message: "nope",
+    });
+    expect(s.lastControlResult).not.toBeNull();
+
+    s = reduceMessage(s, { type: "trace_reset" });
+    expect(s.trace).toEqual([]);
+
+    s = reduceMessage(s, entry);
+    expect(s.trace).toHaveLength(1);
+    s = reduceMessage(s, hello);
+    expect(s.trace).toEqual([]);
+    expect(s.lastControlResult).toBeNull();
+  });
 });

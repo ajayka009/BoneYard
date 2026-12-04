@@ -41,6 +41,9 @@ export class BySlaTracker extends LitElement {
       text-transform: uppercase;
       color: var(--by-muted, #8795a6);
     }
+    .table-wrap {
+      overflow-x: auto;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -115,23 +118,25 @@ export class BySlaTracker extends LitElement {
     const handoffs = v.handoffs ?? [];
     return html`<div class="panel ${this.live ? "" : "not-live"}">
       ${!this.connected ? html`<div class="tag">disconnected</div>` : nothing}
-      ${!this.live ? html`<div class="tag">not live</div>` : nothing}
+      ${this.connected && !this.live ? html`<div class="tag">not live</div>` : nothing}
       <h3>SLA tracker</h3>
       ${rows.length === 0
         ? html`<p class="muted">No undelivered Manifests</p>`
-        : html`<table>
-            <thead>
-              <tr>
-                <th>Manifest</th>
-                <th>Class</th>
-                <th>Custody</th>
-                <th>Elapsed / SLA</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rows.map((r) => this.renderRow(r))}
-            </tbody>
-          </table>`}
+        : html`<div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Manifest</th>
+                  <th scope="col">Class</th>
+                  <th scope="col">Custody</th>
+                  <th scope="col">Elapsed / SLA</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map((r) => this.renderRow(r))}
+              </tbody>
+            </table>
+          </div>`}
       <h3>Custody handoffs</h3>
       ${handoffs.length === 0
         ? html`<p class="muted">No handoffs</p>`

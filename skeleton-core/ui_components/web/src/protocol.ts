@@ -105,6 +105,8 @@ export interface DashboardView {
   incidents: Record<string, IncidentView>;
   controls?: ControlsView;
   app: Record<string, JsonValue>;
+  /** True when the app view-model extension failed; the last good `app` view is kept. */
+  app_error?: boolean;
 }
 
 // --- server -> client --------------------------------------------------------------
@@ -192,6 +194,11 @@ export interface TraceMessage {
   entry: TraceEntry;
 }
 
+/** The trace history was cleared (Judge reset, 12.7); clients drop every entry they hold. */
+export interface TraceResetMessage {
+  type: "trace_reset";
+}
+
 export interface ControlResultMessage {
   type: "control_result";
   accepted: boolean;
@@ -218,6 +225,7 @@ export type ServerMessage =
   | SnapshotMessage
   | DeltaMessage
   | TraceMessage
+  | TraceResetMessage
   | ControlResultMessage
   | EngineStatusMessage
   | ScenarioStatusMessage
@@ -236,6 +244,7 @@ export const SERVER_MESSAGE_TYPES: ReadonlySet<string> = new Set([
   "snapshot",
   "delta",
   "trace",
+  "trace_reset",
   "control_result",
   "engine_status",
   "scenario_status",

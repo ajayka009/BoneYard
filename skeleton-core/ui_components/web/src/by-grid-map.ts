@@ -57,7 +57,7 @@ export class ByGridMap extends LitElement {
         stroke: var(--_fail);
         stroke-width: 9;
       }
-      .edge.obstacle {
+      .edge.obstacle:not(.locked) {
         stroke: var(--_warn);
         stroke-width: 9;
         stroke-dasharray: 10 6;
@@ -156,7 +156,11 @@ export class ByGridMap extends LitElement {
     const nodes = new Map(v.nodes.map((n) => [n.id, n]));
     const units = Object.values(v.units);
     const placed = new Map<string, number>(); // offset Units that share a spot
-    return html`<svg viewBox="0 0 ${SIZE} ${SIZE}" role="img" aria-label="Grid map">
+    return html`<svg
+      viewBox="0 0 ${SIZE} ${SIZE}"
+      role="img"
+      aria-label=${this.svgLabel(v)}
+    >
       ${Object.entries(v.edges).map(([id, e]) => {
         const a = nodes.get(e.a);
         const b = nodes.get(e.b);
@@ -188,6 +192,25 @@ export class ByGridMap extends LitElement {
           <text class="unit-label" x=${x} y=${y - 16}>${u.alias}</text></g>`;
       })}
     </svg>`;
+  }
+
+  /** Text equivalent of the map: locked Edges, obstacles and Unit states (13.1). */
+  private svgLabel(v: DashboardView): string {
+    const locked = Object.entries(v.edges)
+      .filter(([, e]) => e.locked || e.color === "red")
+      .map(([id]) => id);
+    const obstacles = Object.entries(v.edges)
+      .filter(([, e]) => e.obstacle === true)
+      .map(([id]) => id);
+    const units = Object.values(v.units).map(
+      (u) => `${u.alias} ${u.status}${u.stale ? " STALE" : ""}`,
+    );
+    return [
+      "Grid map",
+      locked.length > 0 ? `Locked edges: ${locked.join(", ")}` : "No locked edges",
+      obstacles.length > 0 ? `Obstacles: ${obstacles.join(", ")}` : "No obstacles",
+      units.length > 0 ? `Units: ${units.join(", ")}` : "No units",
+    ].join(". ");
   }
 
   private renderUnit(u: UnitView) {

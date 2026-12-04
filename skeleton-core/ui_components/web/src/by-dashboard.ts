@@ -50,9 +50,12 @@ const defaultLoader: ModuleLoader = (url) => import(/* @vite-ignore */ url);
 export class ByDashboard extends LitElement {
   static override properties = {
     state: { state: true },
+    controlsOpen: { state: true },
   };
 
   declare state: DashboardState;
+  /** Mobile-only: whether the Judge controls drawer is expanded. */
+  declare controlsOpen: boolean;
 
   /** Created on connect unless set before; tests can inject one. */
   connection: DashboardConnection | null = null;
@@ -64,9 +67,13 @@ export class ByDashboard extends LitElement {
   private loadedPanels = new Set<string>();
   private panelElements: { el: AppPanelElement; slot: PanelSlot }[] = [];
 
+  /** Panel module URLs whose last load failed; shown in the error banner, never auto-retried. */
+  readonly panelErrors = new Set<string>();
+
   constructor() {
     super();
     this.state = initialState();
+    this.controlsOpen = false;
   }
 
   static override styles = [
@@ -126,6 +133,82 @@ export class ByDashboard extends LitElement {
         flex: 1;
         min-height: 0;
       }
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        z-index: 100;
+        padding: 0.5rem 0.75rem;
+        background: var(--_accent);
+        color: var(--_bg);
+        font-weight: 700;
+      }
+      .skip-link:focus {
+        left: 0;
+      }
+      .error-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem 0.75rem;
+        padding: 0.4rem 0.75rem;
+        background: var(--_fail);
+        color: #fff;
+        font-weight: 600;
+      }
+      .error-banner button {
+        font: inherit;
+        font-weight: 700;
+        color: #fff;
+        background: transparent;
+        border: 1px solid #fff;
+        border-radius: 4px;
+        padding: 0.15rem 0.55rem;
+        cursor: pointer;
+      }
+      .controls-toggle {
+        display: none;
+      }
+      .controls-drawer {
+        display: block;
+      }
+      @media (max-width: 900px) {
+        :host {
+          height: auto;
+          min-height: 100vh;
+        }
+        header {
+          position: static;
+        }
+        main {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        section {
+          overflow-y: visible;
+        }
+        .controls-toggle {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.35rem;
+          margin: 0.25rem 0.75rem 0.5rem;
+          padding: 0.35rem 0.7rem;
+          font: inherit;
+          color: var(--_fg);
+          background: var(--_panel);
+          border: 1px solid var(--_edge);
+          border-radius: 4px;
+          cursor: pointer;
+        }
+        .controls-toggle[aria-expanded="true"] {
+          border-color: var(--_accent);
+        }
+        .controls-drawer {
+          display: none;
+        }
+        .controls-drawer.open {
+          display: block;
+        }
+      }
     `,
   ];
 
@@ -175,9 +258,13 @@ export class ByDashboard extends LitElement {
     try {
       mod = await this.moduleLoader(url);
     } catch (err) {
+      // Keep the URL in `loadedPanels` so a failing module is not retried on every snapshot.
       console.error(`BONE-YARD: failed to load panel module ${url}`, err);
+      this.panelErrors.add(url);
+      this.requestUpdate();
       return;
     }
+    if (this.panelErrors.delete(url)) this.requestUpdate();
     const decls = Array.isArray(mod.panels) ? (mod.panels as PanelDeclaration[]) : [];
     for (const d of decls) {
       if (typeof d?.tag !== "string" || !TAG_RE.test(d.tag)) continue;
@@ -185,6 +272,41 @@ export class ByDashboard extends LitElement {
       this.panelElements.push({ el: document.createElement(d.tag) as AppPanelElement, slot });
     }
     this.requestUpdate();
+  }
+
+  /** Move keyboard focus to the main region from the skip link. */
+  private focusMain(event: Event): void {
+    event.preventDefault();
+    this.renderRoot.querySelector<HTMLElement>("main")?.focus();
+  }
+
+  private reload(): void {
+    globalThis.location?.reload();
+  }
+
+  /** App view-model failure: the hub keeps the last good `app` subtree and flags it. */
+  private appErrorBanner() {
+    if (this.state.view?.app_error !== true) return nothing;
+    return html`<div class="error-banner" role="alert" data-testid="app-panel-error">
+      <span>App panel error: the app view could not be updated; showing the last good data.</span>
+      <button type="button" data-testid="app-panel-reload" @click=${() => this.reload()}>
+        Reload
+      </button>
+    </div>`;
+  }
+
+  /** Failed panel module loads (13.5): stay visible until a reload; no automatic retry. */
+  private panelErrorBanner() {
+    if (this.panelErrors.size === 0) return nothing;
+    return html`<div class="error-banner" role="alert" data-testid="panel-load-error">
+      <span>
+        Failed to load app panel module${this.panelErrors.size === 1 ? "" : "s"}:
+        ${[...this.panelErrors].join(", ")}
+      </span>
+      <button type="button" data-testid="panel-load-reload" @click=${() => this.reload()}>
+        Reload
+      </button>
+    </div>`;
   }
 
   private panelsFor(slot: PanelSlot) {
@@ -210,6 +332,13 @@ export class ByDashboard extends LitElement {
     // scrolling on every view, in both Run_Modes (25.6).
     return html`
       <header>
+        <a
+          class="skip-link"
+          href="#main-content"
+          data-testid="skip-to-content"
+          @click=${(e: Event) => this.focusMain(e)}
+          >Skip to content</a
+        >
         <div class="titlebar">
           <span class="app-name">${hello?.app ?? "BONE-YARD"}</span>
           ${hello ? html`<span class="run-mode" data-testid="run-mode">${hello.run_mode}</span>` : nothing}
@@ -221,6 +350,8 @@ export class ByDashboard extends LitElement {
           .llmProvider=${s.engineStatus?.llm_provider ?? null}
           .llmModel=${s.engineStatus?.llm_model ?? null}
         ></by-banner>
+        ${this.appErrorBanner()}
+        ${this.panelErrorBanner()}
         <by-estop-bar
           .view=${s.view}
           .connected=${connected}
@@ -228,20 +359,36 @@ export class ByDashboard extends LitElement {
           .lastResult=${s.lastControlResult}
         ></by-estop-bar>
         ${hello?.run_mode === "SIM"
-          ? html`<by-judge-bar
-              .runMode=${hello.run_mode}
-              .view=${s.view}
-              .connected=${s.connection === "connected"}
-              .send=${(c: ClientControl) => this.send(c)}
-              .controlLabels=${hello.control_labels ?? {}}
-              .lastResult=${s.lastControlResult}
-              .demoScenarios=${s.demoScenarios}
-              .scenarioStatus=${s.scenarioStatus}
-            ></by-judge-bar>`
+          ? html`<button
+                class="controls-toggle"
+                type="button"
+                data-testid="controls-toggle"
+                aria-expanded=${this.controlsOpen ? "true" : "false"}
+                aria-controls="controls-drawer"
+                @click=${() => (this.controlsOpen = !this.controlsOpen)}
+              >
+                ${this.controlsOpen ? "Hide controls" : "Show controls"}
+              </button>
+              <div
+                class="controls-drawer ${this.controlsOpen ? "open" : ""}"
+                id="controls-drawer"
+                data-testid="controls-drawer"
+              >
+                <by-judge-bar
+                  .runMode=${hello.run_mode}
+                  .view=${s.view}
+                  .connected=${s.connection === "connected"}
+                  .send=${(c: ClientControl) => this.send(c)}
+                  .controlLabels=${hello.control_labels ?? {}}
+                  .lastResult=${s.lastControlResult}
+                  .demoScenarios=${s.demoScenarios}
+                  .scenarioStatus=${s.scenarioStatus}
+                ></by-judge-bar>
+              </div>`
           : nothing}
         ${this.panelsFor("header")}
       </header>
-      <main>
+      <main id="main-content" tabindex="-1">
         <section aria-label="Map">
           <h2>Map</h2>
           <by-grid-map .view=${s.view} .live=${s.live}></by-grid-map>

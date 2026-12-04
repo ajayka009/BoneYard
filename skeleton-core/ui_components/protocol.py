@@ -2,8 +2,8 @@
 
 Every WebSocket message is a JSON object with a string ``type`` field.
 
-Server -> client: ``hello``, ``snapshot``, ``delta``, ``trace``, ``control_result``,
-``engine_status``, ``scenario_status``, ``tick``.
+Server -> client: ``hello``, ``snapshot``, ``delta``, ``trace``, ``trace_reset``,
+``control_result``, ``engine_status``, ``scenario_status``, ``tick``.
 
 Client -> server: the ``auth`` handshake (HARDWARE only, first message) and the controls of the
 design's control table, each with a Pydantic argument model. ``CONTROL_ALLOW_LIST`` maps each
@@ -87,6 +87,7 @@ __all__ = [
     "TickMessage",
     "TraceEntry",
     "TraceMessage",
+    "TraceResetMessage",
     "UnitHaltControl",
     "UnitRecoverControl",
     "UnitReleaseControl",
@@ -524,6 +525,16 @@ class TraceMessage(_Msg):
     entry: TraceEntry
 
 
+class TraceResetMessage(_Msg):
+    """The trace history was cleared (12.7): clients drop every trace entry they hold.
+
+    The hub's sequence counter is not reset, so entries emitted after the reset keep
+    increasing ``seq`` values.
+    """
+
+    type: Literal["trace_reset"] = "trace_reset"
+
+
 class ControlResultMessage(_Msg):
     """Answer to one control, sent to the sending session only (13.9). ``control`` echoes the
     received message as is, even when it was malformed."""
@@ -564,6 +575,7 @@ ServerMessage = Annotated[
     | SnapshotMessage
     | DeltaMessage
     | TraceMessage
+    | TraceResetMessage
     | ControlResultMessage
     | EngineStatusMessage
     | ScenarioStatusMessage

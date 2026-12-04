@@ -157,6 +157,9 @@ export class ByTacticalConsole extends LitElement {
       border-collapse: collapse;
       font-size: 0.82rem;
     }
+    .table-wrap {
+      overflow-x: auto;
+    }
     th,
     td {
       text-align: left;
@@ -249,7 +252,7 @@ export class ByTacticalConsole extends LitElement {
     return html`<svg
       viewBox="${origin} ${origin} ${size} ${size}"
       role="img"
-      aria-label="Airspace with active TFRs and Unit flight levels"
+      aria-label="Airspace with ${tfrs.length} active TFR${tfrs.length === 1 ? "" : "s"} and Unit flight levels"
       data-testid="airspace"
     >
       ${edges.map(([id, e]) => {
@@ -310,7 +313,7 @@ export class ByTacticalConsole extends LitElement {
     const pct = Math.max(0, Math.min(100, row.battery_pct));
     return html`<div
       class="gauge"
-      role="meter"
+      role="progressbar"
       aria-valuemin="0"
       aria-valuemax="100"
       aria-valuenow=${pct}
@@ -324,96 +327,102 @@ export class ByTacticalConsole extends LitElement {
   private renderUnits(units: Record<string, UnitRow>): TemplateResult {
     const rows = Object.values(units);
     if (rows.length === 0) return html`<p class="muted">No Unit data</p>`;
-    return html`<table data-testid="unit-table">
-      <thead>
-        <tr>
-          <th>Unit</th>
-          <th>FL</th>
-          <th>Battery</th>
-          <th>Status</th>
-          <th>Flight plan</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${rows.map(
-          (r) => html`<tr data-unit-row=${r.unit_id}>
-            <td>${r.alias}</td>
-            <td><span class="pill ${this.flClass(r.flight_level_badge)}">${r.flight_level_badge}</span></td>
-            <td>
-              ${this.renderGauge(r)} ${r.battery_pct}%
-              ${r.bingo ? html`<span class="bingo" data-bingo=${r.unit_id}>BINGO</span>` : nothing}
-            </td>
-            <td>
-              ${r.status}${r.stale ? html` <span class="tag">stale</span>` : nothing}${r.halt_latched
-                ? html` <span class="tag">HALT LATCHED</span>`
-                : nothing}
-            </td>
-            <td>${this.renderPlan(r.flight_plan)}</td>
-          </tr>`,
-        )}
-      </tbody>
-    </table>`;
+    return html`<div class="table-wrap">
+      <table data-testid="unit-table">
+        <thead>
+          <tr>
+            <th scope="col">Unit</th>
+            <th scope="col">FL</th>
+            <th scope="col">Battery</th>
+            <th scope="col">Status</th>
+            <th scope="col">Flight plan</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(
+            (r) => html`<tr data-unit-row=${r.unit_id}>
+              <td>${r.alias}</td>
+              <td><span class="pill ${this.flClass(r.flight_level_badge)}">${r.flight_level_badge}</span></td>
+              <td>
+                ${this.renderGauge(r)} ${r.battery_pct}%
+                ${r.bingo ? html`<span class="bingo" data-bingo=${r.unit_id}>BINGO</span>` : nothing}
+              </td>
+              <td>
+                ${r.status}${r.stale ? html` <span class="tag">stale</span>` : nothing}${r.halt_latched
+                  ? html` <span class="tag">HALT LATCHED</span>`
+                  : nothing}
+              </td>
+              <td>${this.renderPlan(r.flight_plan)}</td>
+            </tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
   }
 
   private renderStopwatches(rows: StopwatchRow[]): TemplateResult {
     if (rows.length === 0) return html`<p class="muted">No Incidents</p>`;
-    return html`<table data-testid="stopwatches">
-      <thead>
-        <tr>
-          <th>Incident</th>
-          <th>Class</th>
-          <th>Status</th>
-          <th>Response MM:SS</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${rows.map(
-          (s) => html`<tr data-stopwatch=${s.incident_id}>
-            <td>${s.incident_id}</td>
-            <td>${s.classification ?? "—"}</td>
-            <td>${s.status}</td>
-            <td class=${s.running ? "running" : "stopped"}>${s.elapsed}${s.running ? "" : " (stopped)"}</td>
-          </tr>`,
-        )}
-      </tbody>
-    </table>`;
+    return html`<div class="table-wrap">
+      <table data-testid="stopwatches">
+        <thead>
+          <tr>
+            <th scope="col">Incident</th>
+            <th scope="col">Class</th>
+            <th scope="col">Status</th>
+            <th scope="col">Response MM:SS</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(
+            (s) => html`<tr data-stopwatch=${s.incident_id}>
+              <td>${s.incident_id}</td>
+              <td>${s.classification ?? "—"}</td>
+              <td>${s.status}</td>
+              <td class=${s.running ? "running" : "stopped"}>${s.elapsed}${s.running ? "" : " (stopped)"}</td>
+            </tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
   }
 
   private renderOverwatch(rows: OverwatchRow[]): TemplateResult {
     if (rows.length === 0) return html`<p class="muted">No open Incidents</p>`;
-    return html`<table data-testid="overwatch">
-      <thead>
-        <tr>
-          <th>Incident</th>
-          <th>Station</th>
-          <th>Overwatch</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${rows.map(
-          (o) => html`<tr data-overwatch=${o.incident_id}>
-            <td>${o.incident_id}</td>
-            <td>
-              ${o.assigned_alias}
-              ${o.flight_level_badge
-                ? html`<span class="pill ${this.flClass(o.flight_level_badge)}">${o.flight_level_badge}</span>`
-                : nothing}
-            </td>
-            <td class=${o.accumulated_s >= o.duration_s ? "over" : ""}>
-              ${o.accumulated} / ${o.duration}
-              ${o.established ? nothing : html`<span class="muted">(not established)</span>`}
-            </td>
-          </tr>`,
-        )}
-      </tbody>
-    </table>`;
+    return html`<div class="table-wrap">
+      <table data-testid="overwatch">
+        <thead>
+          <tr>
+            <th scope="col">Incident</th>
+            <th scope="col">Station</th>
+            <th scope="col">Overwatch</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(
+            (o) => html`<tr data-overwatch=${o.incident_id}>
+              <td>${o.incident_id}</td>
+              <td>
+                ${o.assigned_alias}
+                ${o.flight_level_badge
+                  ? html`<span class="pill ${this.flClass(o.flight_level_badge)}">${o.flight_level_badge}</span>`
+                  : nothing}
+              </td>
+              <td class=${o.accumulated_s >= o.duration_s ? "over" : ""}>
+                ${o.accumulated} / ${o.duration}
+                ${o.established ? nothing : html`<span class="muted">(not established)</span>`}
+              </td>
+            </tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
   }
 
   override render() {
     const v: Partial<DroneView> = this.view ?? {};
     return html`<div class="panel ${this.live ? "" : "not-live"}" data-testid="tactical-console">
       ${!this.connected ? html`<div class="tag">disconnected</div>` : nothing}
-      ${!this.live ? html`<div class="tag">not live</div>` : nothing}
+      ${this.connected && !this.live ? html`<div class="tag">not live</div>` : nothing}
       <div>
         <h3>Airspace</h3>
         ${this.renderMap(v)}
